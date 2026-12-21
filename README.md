@@ -199,3 +199,8 @@ android_binary(
     ...,
 )
 ```
+
+## Extending
+
+The asset providers and the steps to add a new platform, UI framework or asset
+kind are documented in [docs/extending.md](docs/extending.md).
