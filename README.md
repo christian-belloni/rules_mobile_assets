@@ -14,27 +14,37 @@ Rules to streamline asset management when targeting multiple platforms
 
 ## Installation
 
-### Using WORKSPACE
-
-Paste this snippet into your `WORKSPACE.bazel` file:
+The rules are consumed with Bzlmod. Add the module to your `MODULE.bazel`:
 
 ```starlark
-load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+bazel_dep(name = "rules_mobile_assets", version = "1.0.2")
+```
 
-http_archive(
-    name = "rules_mobile_assets",
-    sha256 = "<sha256 of the release archive>",
+If the release is not on the Bazel Central Registry yet, use the release archive
+instead (`integrity` is printed in the release notes):
+
+```starlark
+bazel_dep(name = "rules_mobile_assets", version = "1.0.2")
+
+archive_override(
+    module_name = "rules_mobile_assets",
+    integrity = "sha256-<integrity from the release notes>",
     strip_prefix = "rules_mobile_assets-1.0.2",
-    url = "https://github.com/christian-belloni/rules_mobile_assets/releases/download/v1.0.2/rules_mobile_assets-1.0.2.tar.gz",
+    urls = ["https://github.com/christian-belloni/rules_mobile_assets/releases/download/v1.0.2/rules_mobile_assets-1.0.2.tar.gz"],
 )
+```
 
-load("@rules_mobile_assets//mobile_assets:repositories.bzl", "rules_mobile_assets_dependencies")
+### Toolchains
 
-rules_mobile_assets_dependencies()
+The resizer tool (icon generation and image conversion) is consumed through a
+Bazel toolchain. The prebuilt binary for the host platform is registered by
+default, so no Rust toolchain is needed.
 
-load("@rules_mobile_assets//mobile_assets:setup.bzl", "rules_mobile_assets_setup")
+To build the resizer from source instead (requires a Rust toolchain), add to
+your `.bazelrc`:
 
-rules_mobile_assets_setup()
+```
+common --extra_toolchains=@rules_mobile_assets//mobile_assets/toolchains/portable:resizer
 ```
 
 App icon SVGs must not contain `<text>` elements. No fonts are loaded (they

@@ -48,26 +48,6 @@ color_resource(<a href="#color_resource-name">name</a>, <a href="#color_resource
 | <a id="color_resource-dark_theme"></a>dark_theme |  -   | <a href="https://bazel.build/concepts/labels">Label</a> | optional |  `None`  |
 
 
-<a id="define_colors"></a>
-
-## define_colors
-
-<pre>
-load("@rules_mobile_assets//mobile_assets:defs.bzl", "define_colors")
-
-define_colors(<a href="#define_colors-name">name</a>)
-</pre>
-
-
-
-**ATTRIBUTES**
-
-
-| Name  | Description | Type | Mandatory | Default |
-| :------------- | :------------- | :------------- | :------------- | :------------- |
-| <a id="define_colors-name"></a>name |  A unique name for this target.   | <a href="https://bazel.build/concepts/labels#target-names">Name</a> | required |  |
-
-
 <a id="image_resource"></a>
 
 ## image_resource
@@ -112,7 +92,7 @@ shared_assets(<a href="#shared_assets-name">name</a>, <a href="#shared_assets-ap
 | <a id="shared_assets-colors"></a>colors |  -   | <a href="https://bazel.build/concepts/labels">List of labels</a> | optional |  `[]`  |
 | <a id="shared_assets-images"></a>images |  -   | <a href="https://bazel.build/concepts/labels">List of labels</a> | optional |  `[]`  |
 | <a id="shared_assets-others"></a>others |  -   | <a href="https://bazel.build/concepts/labels">List of labels</a> | optional |  `[]`  |
-| <a id="shared_assets-strings"></a>strings |  -   | <a href="https://bazel.build/concepts/labels">Label</a> | optional |  `None`  |
+| <a id="shared_assets-strings"></a>strings |  -   | <a href="https://bazel.build/concepts/labels">Label</a> | required |  |
 
 
 <a id="string_collection"></a>
@@ -155,6 +135,6 @@ string_resource(<a href="#string_resource-name">name</a>, <a href="#string_resou
 | Name  | Description | Type | Mandatory | Default |
 | :------------- | :------------- | :------------- | :------------- | :------------- |
 | <a id="string_resource-name"></a>name |  A unique name for this target.   | <a href="https://bazel.build/concepts/labels#target-names">Name</a> | required |  |
-| <a id="string_resource-values"></a>values |  -   | <a href="https://bazel.build/rules/lib/dict">Dictionary: String -> String</a> | required |  |
+| <a id="string_resource-values"></a>values |  -   | <a href="https://bazel.build/rules/lib/core/dict">Dictionary: String -> String</a> | required |  |
 
 
