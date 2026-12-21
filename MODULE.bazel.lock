@@ -280,8 +280,8 @@
   "moduleExtensions": {
     "//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binaries": {
       "general": {
-        "bzlTransitiveDigest": "831dPO1Hqf2JX8IdOMo/v5H5nN0MOIZEIJgMYkHnzII=",
-        "usagesDigest": "243ifYtQJylqG4H4uKl+SRBBNBG/OmfdvuVohNb8oxM=",
+        "bzlTransitiveDigest": "xc8ankmEuIlaxnQuJ85i9DaRo6Xc04L/iWQMdWStaIk=",
+        "usagesDigest": "FDtooq9ZyeiUAmmJbP4gABo42xnYTy2wket4rZmbgxU=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
           "resizer_prebuilt": {
@@ -292,7 +292,7 @@
               "triple": "",
               "url_template": "",
               "urls": {},
-              "version": "1.0.1"
+              "version": "1.0.2"
             }
           }
         }

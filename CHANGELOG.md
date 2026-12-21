@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+- Build the Linux binaries against musl, producing static executables that
+  run on any Linux distribution.
+- Retry musl builds up to three times before reporting a failure.
+
 ## 1.0.1
 
 - Add an MIT license, included in packaged archives.
