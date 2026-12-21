@@ -1,0 +1,17 @@
+load("@rules_mobile_assets//mobile_assets:android.bzl", "android_assets")
+load("@rules_mobile_assets//mobile_assets:ios.bzl", "ios_assets")
+load(":assets_test.bzl", "android_assets_test_suite", "ios_assets_test_suite")
+
+ios_assets(
+    name = "ios_subject",
+    resources = "//tests/assets:shared",
+)
+
+android_assets(
+    name = "android_subject",
+    resources = "//tests/assets:shared",
+)
+
+ios_assets_test_suite(name = "ios_assets_test")
+
+android_assets_test_suite(name = "android_assets_test")

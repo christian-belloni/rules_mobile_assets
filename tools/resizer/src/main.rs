@@ -111,6 +111,32 @@ struct Args {
     command: Command,
 }
 
+#[cfg(test)]
+mod tests {
+    use super::contains_text;
+
+    #[test]
+    fn plain_svg_has_no_text() {
+        assert!(!contains_text(
+            br#"<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>"#
+        ));
+    }
+
+    #[test]
+    fn text_element_is_detected() {
+        assert!(contains_text(
+            br#"<svg xmlns="http://www.w3.org/2000/svg"><text>x</text></svg>"#
+        ));
+    }
+
+    #[test]
+    fn nested_text_element_is_detected() {
+        assert!(contains_text(
+            br#"<svg xmlns="http://www.w3.org/2000/svg"><g><text>x</text></g></svg>"#
+        ));
+    }
+}
+
 #[derive(Subcommand, Debug, Clone)]
 enum Command {
     Convert {

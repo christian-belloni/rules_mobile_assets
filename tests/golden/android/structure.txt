@@ -1,0 +1,15 @@
+res/drawable-night/base.png
+res/drawable-night/dark.png
+res/drawable/base.png
+res/drawable/dark.png
+res/mipmap-hdpi/ic_launcher.webp
+res/mipmap-mdpi/ic_launcher.webp
+res/mipmap-xhdpi/ic_launcher.webp
+res/mipmap-xxhdpi/ic_launcher.webp
+res/mipmap-xxxhdpi/ic_launcher.webp
+res/values-en/lang.xml
+res/values-fr/lang.xml
+res/values-it/lang.xml
+res/values-night/colors.xml
+res/values/colors.xml
+res/values/lang.xml

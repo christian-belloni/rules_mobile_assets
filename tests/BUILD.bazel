@@ -1,0 +1,50 @@
+load("@rules_mobile_assets//mobile_assets:android.bzl", "android_assets")
+load("@rules_mobile_assets//mobile_assets:apple.bzl", "additional_plist")
+load("@rules_mobile_assets//mobile_assets:ios.bzl", "ios_assets")
+load("@rules_mobile_assets//mobile_assets:macos.bzl", "macos_assets")
+load(":golden_test.bzl", "golden_test")
+
+ios_assets(
+    name = "ios",
+    resources = "//tests/assets:shared",
+)
+
+macos_assets(
+    name = "macos",
+    resources = "//tests/assets:shared",
+)
+
+android_assets(
+    name = "android",
+    resources = "//tests/assets:shared",
+)
+
+additional_plist(
+    name = "plist",
+    resources = "//tests/assets:shared",
+)
+
+golden_test(
+    name = "ios_golden_test",
+    actual = ":ios",
+    golden = "//tests/golden/ios:files",
+)
+
+golden_test(
+    name = "macos_golden_test",
+    actual = ":macos",
+    golden = "//tests/golden/macos:files",
+)
+
+golden_test(
+    name = "android_golden_test",
+    actual = ":android",
+    golden = "//tests/golden/android:files",
+)
+
+golden_test(
+    name = "plist_golden_test",
+    actual = ":plist",
+    golden = "//tests/golden/plist:files",
+    root = "tests",
+)
