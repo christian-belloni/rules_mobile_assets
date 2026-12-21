@@ -5,9 +5,13 @@ load(":providers.bzl", "ColorProvider", "ColorResourceProvider", "ImageResourceP
 
 def generate_images(ctx, images, common_directory):
     ret = []
+    seen = {}
     for image in images:
         values = _generate_image(ctx, image[ImageResourceProvider], common_directory)
         for v in values:
+            if v.path in seen:
+                fail("duplicate image output '{}': two image resources share the same basename".format(v.path))
+            seen[v.path] = True
             ret.append(v)
     return ret
 

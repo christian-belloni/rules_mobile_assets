@@ -14,7 +14,7 @@ shared_assets = rule(
     attrs = {
         "app_icon": attr.label(allow_single_file = True, mandatory = True),
         "images": attr.label_list(allow_files = True, providers = [ImageResourceProvider]),
-        "strings": attr.label(providers = [LocalizationProvider]),
+        "strings": attr.label(mandatory = True, providers = [LocalizationProvider]),
         "colors": attr.label_list(providers = [ColorResourceProvider]),
         "others": attr.label_list(allow_files = True),
     },

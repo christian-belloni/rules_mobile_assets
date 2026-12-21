@@ -98,7 +98,9 @@ def _generate_colors(ctx, colors, common_directory):
 def _generate_color(ctx, color, common_directory):
     name = color.name
     base = color.base[ColorProvider]
-    dark = color.dark[ColorProvider]
+    dark = base
+    if color.dark != None:
+        dark = color.dark[ColorProvider]
 
     base_format = "<color name=\"{}\">#{}</color>\n".format(name, _rgb_to_hex(base))
     dark_format = "<color name=\"{}\">#{}</color>\n".format(name, _rgb_to_hex(dark))
@@ -155,7 +157,7 @@ def _acc_lang(ctx, strings, common_directory, lang, is_base_language = False):
     return out_files
 
 def write_entry(key, val):
-    val = val.replace("&", "\\&amp;").replace("<", "\\&lt;").replace(">", "\\&gt;").replace("\"", "\\&quot;").replace("'", "\\&apos;")
+    val = val.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&apos;")
     return "<string name=\"{}\">{}</string>\n".format(key, val)
 
 android_assets = rule(
