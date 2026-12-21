@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Drop WORKSPACE support (`WORKSPACE`, `WORKSPACE.bzlmod` and the examples').
+- Android base-language strings are written only to `values-<lang>/`, not
+  also to `values/`.
+- `mobile_assets/private` is no longer a public package.
+- Remove the unused `SharedAssetProvider.icons` field.
+- Remove the deprecated `output_to_genfiles` flag.
+- Add golden and analysis tests, a downstream consumer module, and `.sha256`
+  sidecars for the release binaries.
+
 ## 1.0.2
 
 - Build the Linux binaries against musl, producing static executables that

@@ -24,7 +24,6 @@ def _android_test(env, target):
     subject.default_outputs().contains_at_least([
         "tests/analysis/android_subject/res/values/colors.xml",
         "tests/analysis/android_subject/res/values-night/colors.xml",
-        "tests/analysis/android_subject/res/values/lang.xml",
         "tests/analysis/android_subject/res/values-en/lang.xml",
         "tests/analysis/android_subject/res/values-fr/lang.xml",
         "tests/analysis/android_subject/res/values-it/lang.xml",
@@ -38,6 +37,22 @@ def _android_test(env, target):
     subject.action_generating(
         "tests/analysis/android_subject/res/drawable/base.png",
     ).mnemonic().equals("GenerateImage")
+
+def _duplicate_images_test(env, target):
+    messages = "\n".join([
+        cause.message
+        for cause in target[AnalysisFailureInfo].causes.to_list()
+    ])
+    env.expect.that_str(messages).contains("duplicate image output")
+
+def failure_test_suite(name):
+    analysis_test(
+        name = name + "_duplicate_images",
+        impl = _duplicate_images_test,
+        target = ":duplicate_images_subject",
+        expect_failure = True,
+    )
+    test_suite(name = name)
 
 def ios_assets_test_suite(name):
     analysis_test(

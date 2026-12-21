@@ -1,6 +1,16 @@
 load("@rules_mobile_assets//mobile_assets:android.bzl", "android_assets")
 load("@rules_mobile_assets//mobile_assets:ios.bzl", "ios_assets")
-load(":assets_test.bzl", "android_assets_test_suite", "ios_assets_test_suite")
+load(
+    "@rules_mobile_assets//mobile_assets:defs.bzl",
+    "image_resource",
+    "shared_assets",
+)
+load(
+    ":assets_test.bzl",
+    "android_assets_test_suite",
+    "failure_test_suite",
+    "ios_assets_test_suite",
+)
 
 ios_assets(
     name = "ios_subject",
@@ -12,6 +22,35 @@ android_assets(
     resources = "//tests/assets:shared",
 )
 
+# Two image resources with the same basename: ios_assets must reject them.
+image_resource(
+    name = "logo",
+    base_image = "//tests/assets:base.png",
+)
+
+image_resource(
+    name = "logo_duplicate",
+    base_image = "//tests/assets:base.png",
+)
+
+shared_assets(
+    name = "duplicate_assets",
+    app_icon = "//tests/assets:icon.svg",
+    images = [
+        ":logo",
+        ":logo_duplicate",
+    ],
+    strings = "//tests/assets:locales",
+)
+
+ios_assets(
+    name = "duplicate_images_subject",
+    resources = ":duplicate_assets",
+    tags = ["manual"],
+)
+
 ios_assets_test_suite(name = "ios_assets_test")
 
 android_assets_test_suite(name = "android_assets_test")
+
+failure_test_suite(name = "failure_test")

@@ -126,20 +126,13 @@ def _languages(strings):
 def _generate_strings(ctx, strings, common_directory):
     strings = strings[LocalizationProvider]
     files = []
-    base_lang = strings.base_language
     for lang in _languages(strings):
-        files += _acc_lang(ctx, strings, common_directory, lang, lang == base_lang)
+        files += _acc_lang(ctx, strings, common_directory, lang)
 
     return files
 
-def _acc_lang(ctx, strings, common_directory, lang, is_base_language = False):
-    out_files = []
-    if is_base_language:
-        out_file_base = ctx.actions.declare_file("{}/values/lang.xml".format(common_directory))
-        out_file = ctx.actions.declare_file("{}/values-{}/lang.xml".format(common_directory, lang))
-        out_files = [out_file_base, out_file]
-    else:
-        out_files = [ctx.actions.declare_file("{}/values-{}/lang.xml".format(common_directory, lang))]
+def _acc_lang(ctx, strings, common_directory, lang):
+    out_file = ctx.actions.declare_file("{}/values-{}/lang.xml".format(common_directory, lang))
 
     format = """<?xml version="1.0" encoding="utf-8"?>\n<resources>\n"""
 
@@ -151,10 +144,9 @@ def _acc_lang(ctx, strings, common_directory, lang, is_base_language = False):
         key = vals.key
         format += write_entry(key, val)
     format += "\n</resources>"
-    for out_file in out_files:
-        ctx.actions.write(output = out_file, content = format)
+    ctx.actions.write(output = out_file, content = format)
 
-    return out_files
+    return [out_file]
 
 def write_entry(key, val):
     val = val.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&apos;")

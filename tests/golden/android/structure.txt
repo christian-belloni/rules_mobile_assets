@@ -12,4 +12,3 @@ res/values-fr/lang.xml
 res/values-it/lang.xml
 res/values-night/colors.xml
 res/values/colors.xml
-res/values/lang.xml

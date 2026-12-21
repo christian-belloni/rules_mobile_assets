@@ -1,6 +1,5 @@
 SharedAssetProvider = provider(doc = "Shared assets info", fields = {
     "app_icon": "App icon",
-    "icons": "Icons",
     "images": "Images",
     "strings": "Strings",
     "colors": "Colors",

@@ -50,11 +50,8 @@ fn main() {
             let opt = resvg::usvg::Options::default();
             let svg_data = std::fs::read(&svg).unwrap();
 
-            if contains_text(&svg_data) {
-                eprintln!(
-                    "error: {} contains <text> elements, which are not supported because no fonts are loaded",
-                    svg.display()
-                );
+            if let Err(message) = validate_svg(&svg, &svg_data) {
+                eprintln!("{}", message);
                 std::process::exit(1);
             }
 
@@ -98,6 +95,16 @@ fn main() {
     }
 }
 
+fn validate_svg(svg: &std::path::Path, svg_data: &[u8]) -> Result<(), String> {
+    if contains_text(svg_data) {
+        return Err(format!(
+            "error: {} contains <text> elements, which are not supported because no fonts are loaded",
+            svg.display()
+        ));
+    }
+    Ok(())
+}
+
 fn contains_text(svg_data: &[u8]) -> bool {
     let text = std::str::from_utf8(svg_data).unwrap();
     let doc = roxmltree::Document::parse(text).unwrap();
@@ -113,7 +120,9 @@ struct Args {
 
 #[cfg(test)]
 mod tests {
-    use super::contains_text;
+    use std::path::Path;
+
+    use super::{contains_text, validate_svg};
 
     #[test]
     fn plain_svg_has_no_text() {
@@ -134,6 +143,25 @@ mod tests {
         assert!(contains_text(
             br#"<svg xmlns="http://www.w3.org/2000/svg"><g><text>x</text></g></svg>"#
         ));
+    }
+
+    #[test]
+    fn text_svg_is_rejected() {
+        let err = validate_svg(
+            Path::new("icon.svg"),
+            br#"<svg xmlns="http://www.w3.org/2000/svg"><text>x</text></svg>"#,
+        )
+        .unwrap_err();
+        assert!(err.contains("contains <text>"));
+    }
+
+    #[test]
+    fn plain_svg_is_accepted() {
+        assert!(validate_svg(
+            Path::new("icon.svg"),
+            br#"<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>"#,
+        )
+        .is_ok());
     }
 }
 

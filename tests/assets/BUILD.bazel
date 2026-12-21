@@ -8,6 +8,8 @@ load(
     "string_resource",
 )
 
+package(default_visibility = ["//visibility:public"])
+
 shared_assets(
     name = "shared",
     app_icon = "icon.svg",
