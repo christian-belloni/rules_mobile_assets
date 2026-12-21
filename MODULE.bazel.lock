@@ -280,7 +280,7 @@
   "moduleExtensions": {
     "//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binaries": {
       "general": {
-        "bzlTransitiveDigest": "ihzU/BC1dQbKRDYzJtybd/cPHm6SSFEZ/9S4dVxiWOs=",
+        "bzlTransitiveDigest": "R7S6qVsgKMUl2yRnsLUSq2zH7hG1Churt2mcbebzFS8=",
         "usagesDigest": "IZE3mAFlybGM8hsS9jVAJDs2hau36TEHEuuL3aDTNCA=",
         "recordedInputs": [],
         "generatedRepoSpecs": {

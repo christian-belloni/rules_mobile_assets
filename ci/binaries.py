@@ -29,7 +29,15 @@ PLATFORMS = [
     },
     {"triple": "x86_64-unknown-linux-gnu", "os": "ubuntu-latest", "platform": ""},
     {"triple": "aarch64-unknown-linux-gnu", "os": "ubuntu-24.04-arm", "platform": ""},
-    {"triple": "x86_64-pc-windows-msvc", "os": "windows-latest", "platform": ""},
+    {
+        "triple": "x86_64-pc-windows-gnullvm",
+        "os": "ubuntu-latest",
+        "platform": (
+            "--platforms=@rules_rs//rs/platforms:x86_64-pc-windows-gnullvm "
+            "--extra_toolchains=@llvm//toolchain:all "
+            "--@rules_rust//rust/settings:experimental_use_cc_common_link=True"
+        ),
+    },
 ]
 
 

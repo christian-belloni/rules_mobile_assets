@@ -61,7 +61,7 @@ PLATFORMS=(
     "x86_64-apple-darwin|--platforms=@build_bazel_apple_support//platforms:macos_x86_64"
     "x86_64-unknown-linux-gnu|"
     "aarch64-unknown-linux-gnu|"
-    "x86_64-pc-windows-msvc|"
+    "x86_64-pc-windows-gnullvm|--platforms=@rules_rs//rs/platforms:x86_64-pc-windows-gnullvm --extra_toolchains=@llvm//toolchain:all --@rules_rust//rust/settings:experimental_use_cc_common_link=True"
 )
 TARGET="//tools/resizer:resizer"
 BINARY="resizer"
