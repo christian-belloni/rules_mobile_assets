@@ -22,11 +22,7 @@ TOOLS = {
 # Target triple, runner and extra Bazel flags.
 PLATFORMS = [
     {"triple": "aarch64-apple-darwin", "os": "macos-latest", "platform": ""},
-    {
-        "triple": "x86_64-apple-darwin",
-        "os": "macos-latest",
-        "platform": "--platforms=@build_bazel_apple_support//platforms:macos_x86_64",
-    },
+    {"triple": "x86_64-apple-darwin", "os": "macos-15-intel", "platform": ""},
     {"triple": "x86_64-unknown-linux-gnu", "os": "ubuntu-latest", "platform": ""},
     {"triple": "aarch64-unknown-linux-gnu", "os": "ubuntu-24.04-arm", "platform": ""},
     {
