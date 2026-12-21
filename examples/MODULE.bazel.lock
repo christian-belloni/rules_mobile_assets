@@ -332,6 +332,26 @@
         }
       }
     },
+    "@@rules_mobile_assets+//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binaries": {
+      "general": {
+        "bzlTransitiveDigest": "ihzU/BC1dQbKRDYzJtybd/cPHm6SSFEZ/9S4dVxiWOs=",
+        "usagesDigest": "7ltxAAdu3jN/BCWHu1rWTykmKOT2/6SN1JpKqoBruBs=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "resizer_prebuilt": {
+            "repoRuleId": "@@rules_mobile_assets+//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binary_repository",
+            "attributes": {
+              "tool": "resizer",
+              "sha256s": {},
+              "triple": "",
+              "url_template": "",
+              "urls": {},
+              "version": "1.0.0"
+            }
+          }
+        }
+      }
+    },
     "@@rules_python+//python/extensions:config.bzl%config": {
       "general": {
         "bzlTransitiveDigest": "sJuhZihyVty+0xOVsXH1eSSGv2ufRPo9x8QCFFNs90s=",

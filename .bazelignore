@@ -1,1 +1,5 @@
+# Standalone example module.
+examples
+
+# Local Cargo output.
 tools/resizer/target

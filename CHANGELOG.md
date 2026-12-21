@@ -1,0 +1,15 @@
+# Changelog
+
+## 1.0.0
+
+First stable release.
+
+- Hermetic asset generation: the resizer no longer reads host fonts or
+  external resources, and SVGs containing `<text>` are rejected.
+- Copy actions use bazel_lib's hermetic coreutils; Apple `Contents.json`
+  files are generated with `expand_template` instead of a shell `cp`.
+- The resizer is consumed through a toolchain. A prebuilt binary is registered
+  by default, with the source-built toolchain available as an override.
+- Localization languages are collected across every string resource, and
+  duplicate resource basenames fail with a clear error.
+- Dependency updates, including rules_rs 0.2.7 and resvg 0.51.

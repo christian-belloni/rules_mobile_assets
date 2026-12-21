@@ -1,6 +1,6 @@
 module(
     name = "rules_mobile_assets",
-    version = "0.0.5",
+    version = "1.0.0",
 )
 
 bazel_dep(name = "platforms", version = "1.1.0")
@@ -55,6 +55,14 @@ use_repo(crate, "resizer_crates")
 bazel_dep(name = "apple_support", version = "2.14.0", dev_dependency = True, repo_name = "build_bazel_apple_support")
 bazel_dep(name = "stardoc", version = "0.8.1", dev_dependency = True)
 
-# The resizer executable is consumed through a toolchain so consumers can
-# swap it (for example for a prebuilt binary) without changing the rules.
-register_toolchains("//mobile_assets/toolchains:all")
+# The resizer executable is consumed through a toolchain. The default is the
+# prebuilt binary from the module's release assets; this repository overrides it
+# with the source-built toolchain in .bazelrc.
+prebuilt = use_extension("//mobile_assets/toolchains:prebuilt_binaries.bzl", "prebuilt_binaries")
+prebuilt.tool(
+    name = "resizer_prebuilt",
+    tool = "resizer",
+)
+use_repo(prebuilt, "resizer_prebuilt")
+
+register_toolchains("@resizer_prebuilt//:default")

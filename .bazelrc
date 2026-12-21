@@ -1,0 +1,10 @@
+# Build the resizer from source in this repository instead of using the
+# registered prebuilt toolchain. A prebuilt binary that is not available yet
+# falls back to the source-built toolchain anyway (see prebuilt_binaries.bzl).
+common --extra_toolchains=//mobile_assets/toolchains:resizer
+
+# Keep the action environment hermetic.
+build --incompatible_strict_action_env
+
+# Show test output when something fails.
+test --test_output=errors

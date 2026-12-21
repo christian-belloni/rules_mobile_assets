@@ -1,0 +1,42 @@
+name: Tests
+
+on:
+  workflow_call:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: bazel-contrib/setup-bazel@0.19.2
+        with:
+          bazelisk-cache: true
+          disk-cache: rules_mobile_assets-${{ runner.os }}
+          external-cache: true
+          repository-cache: true
+      - name: Build and test
+        run: |
+          bazel build //...
+          bazel test //... --test_output=errors
+
+  examples:
+    name: Examples
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: bazel-contrib/setup-bazel@0.19.2
+        with:
+          bazelisk-cache: true
+          disk-cache: rules_mobile_assets-examples-${{ runner.os }}
+          external-cache: true
+          repository-cache: true
+      - name: Build examples
+        working-directory: examples
+        run: bazel build //...

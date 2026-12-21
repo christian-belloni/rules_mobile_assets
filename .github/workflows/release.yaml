@@ -1,13 +1,219 @@
 name: Release
+
 on:
   push:
-    tags:
-      - "*.*.*"
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Existing tag to release
+        required: true
+        type: string
+      skip_tests:
+        description: Publish without running the test workflow
+        default: false
+        type: boolean
+      force_binaries:
+        description: Rebuild the prebuilt binaries even if unchanged
+        default: false
+        type: boolean
+      skip_binaries:
+        description: Publish without building or attaching prebuilt binaries
+        default: false
+        type: boolean
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
+
 jobs:
+  detect_changes:
+    name: Detect binary changes
+    runs-on: ubuntu-latest
+    outputs:
+      previous_tag: ${{ steps.detect.outputs.previous_tag }}
+      resizer: ${{ steps.detect.outputs.resizer }}
+      changed_tools: ${{ steps.detect.outputs.changed_tools }}
+      binaries: ${{ steps.detect.outputs.binaries }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Detect changes
+        id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ inputs.tag_name || github.ref_name }}"
+          previous=$(git describe --tags --abbrev=0 "${tag}^" 2>/dev/null || echo "")
+          echo "previous_tag=$previous" >> "$GITHUB_OUTPUT"
+          changed_tools=""
+          while read -r key binary asset; do
+            if [ -z "$previous" ]; then
+              changed=true
+            else
+              changed=$(python3 ci/binaries_changed.py "$binary" "$previous" "$tag")
+              # A binary that was never published cannot be reused.
+              assets=$(gh release view "$previous" --json assets --jq '.assets[].name' 2>/dev/null || true)
+              if [ "$changed" = "false" ] && ! grep -q "^${asset}-" <<< "$assets"; then
+                echo "$asset has no binaries in $previous; rebuilding"
+                changed=true
+              fi
+            fi
+            if [ "${{ inputs.force_binaries }}" = "true" ]; then
+              changed=true
+            fi
+            if [ "$changed" = "true" ]; then
+              changed_tools="${changed_tools:+$changed_tools,}${key}"
+            fi
+            echo "${key}=${changed}" >> "$GITHUB_OUTPUT"
+            echo "$binary: $changed"
+          done < <(python3 ci/binaries.py detect)
+          echo "changed_tools=$changed_tools" >> "$GITHUB_OUTPUT"
+          force=""
+          if [ "${{ inputs.force_binaries }}" = "true" ]; then
+            force="--force"
+          fi
+          echo "binaries=$(python3 ci/binaries.py matrix --changed "$changed_tools" $force)" >> "$GITHUB_OUTPUT"
+
+  tests:
+    name: Tests
+    if: ${{ !inputs.skip_tests }}
+    uses: ./.github/workflows/tests.yaml
+
   release:
-    uses: bazel-contrib/.github/.github/workflows/release_ruleset.yaml@v6
-    with:
-      release_files: rules_mobile_assets-*.tar.gz
-      bazel_test_command: echo "testing not supported at the moment"
+    name: Publish archive
+    needs: tests
+    if: ${{ always() && (needs.tests.result == 'success' || needs.tests.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Tags are needed for `git archive` on manual dispatch.
+          fetch-depth: 0
+      - name: Resolve tag
+        id: tag
+        run: echo "name=${{ inputs.tag_name || github.ref_name }}" >> "$GITHUB_OUTPUT"
+      - name: Build source archive
+        run: |
+          tag="${{ steps.tag.outputs.name }}"
+          version="${tag#v}"
+          mkdir -p dist
+          git archive \
+            --format=tar.gz \
+            --prefix="rules_mobile_assets-${version}/" \
+            --output="dist/rules_mobile_assets-${version}.tar.gz" \
+            "$tag"
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ steps.tag.outputs.name }}"
+          version="${tag#v}"
+          source="rules_mobile_assets-${version}.tar.gz"
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/${source}"
+          integrity="sha256-$(openssl dgst -sha256 -binary "dist/${source}" | openssl base64 -A)"
+
+          # Custom notes; `--generate-notes` appends GitHub's changelog.
+          {
+            echo "## Installation"
+            echo
+            echo "Add the module to your \`MODULE.bazel\`:"
+            echo
+            echo '```starlark'
+            echo "bazel_dep(name = \"rules_mobile_assets\", version = \"${version}\")"
+            echo
+            echo "archive_override("
+            echo "    module_name = \"rules_mobile_assets\","
+            echo "    integrity = \"${integrity}\","
+            echo "    strip_prefix = \"rules_mobile_assets-${version}\","
+            echo "    urls = [\"${url}\"],"
+            echo ")"
+            echo
+            echo '```'
+            echo
+            echo "The module registers a prebuilt \`resizer\` toolchain for the host platform. To build it from source instead (needs a Rust toolchain):"
+            echo
+            echo '```starlark'
+            echo '# .bazelrc'
+            echo 'common --extra_toolchains=@rules_mobile_assets//mobile_assets/toolchains:resizer'
+            echo '```'
+          } > notes.md
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "dist/${source}" --clobber
+          else
+            gh release create "$tag" "dist/${source}" \
+              --title "$tag" \
+              --notes-file notes.md \
+              --generate-notes \
+              --verify-tag
+          fi
+
+  # One matrix builds every changed (tool, platform) pair; max-parallel bounds
+  # runner usage. The attach job reuses the previous release's assets for tools
+  # that did not change.
+  binaries:
+    name: Binary ${{ matrix.tool }} (${{ matrix.triple }})
+    needs:
+      - detect_changes
+      - release
+    if: ${{ always() && needs.release.result == 'success' && !inputs.skip_binaries }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include: ${{ fromJSON(needs.detect_changes.outputs.binaries) }}
+    steps:
+      - uses: actions/checkout@v7
+        if: ${{ !matrix.skip }}
+        with:
+          ref: ${{ inputs.tag_name || github.ref_name }}
+      - uses: bazel-contrib/setup-bazel@0.19.2
+        if: ${{ !matrix.skip }}
+        with:
+          bazelisk-cache: true
+          disk-cache: rules_mobile_assets-${{ runner.os }}
+          external-cache: true
+          repository-cache: true
+      - name: Build
+        if: ${{ !matrix.skip }}
+        run: bazel build -c opt ${{ matrix.target }} ${{ matrix.platform }}
+      - name: Package
+        if: ${{ !matrix.skip }}
+        run: >-
+          python3 ci/package_binary.py
+          "${{ matrix.tool }}" "${{ matrix.triple }}"
+          "${{ inputs.tag_name || github.ref_name }}" dist
+      - uses: actions/upload-artifact@v7
+        if: ${{ !matrix.skip }}
+        with:
+          name: binary-${{ matrix.tool }}-${{ matrix.triple }}
+          path: dist/*.tar.gz
+
+  attach:
+    name: Attach binaries
+    needs:
+      - binaries
+      - detect_changes
+    if: ${{ always() && needs.detect_changes.result == 'success' && !inputs.skip_binaries }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          merge-multiple: true
+          path: dist
+      - name: Attach to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag_name || github.ref_name }}
+          PREVIOUS: ${{ needs.detect_changes.outputs.previous_tag }}
+          CHANGED: ${{ needs.detect_changes.outputs.changed_tools }}
+        run: python3 ci/attach_binaries.py

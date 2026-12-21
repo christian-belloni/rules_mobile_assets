@@ -278,6 +278,26 @@
   },
   "selectedYankedVersions": {},
   "moduleExtensions": {
+    "//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binaries": {
+      "general": {
+        "bzlTransitiveDigest": "ihzU/BC1dQbKRDYzJtybd/cPHm6SSFEZ/9S4dVxiWOs=",
+        "usagesDigest": "IZE3mAFlybGM8hsS9jVAJDs2hau36TEHEuuL3aDTNCA=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "resizer_prebuilt": {
+            "repoRuleId": "@@//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binary_repository",
+            "attributes": {
+              "tool": "resizer",
+              "sha256s": {},
+              "triple": "",
+              "url_template": "",
+              "urls": {},
+              "version": "1.0.0"
+            }
+          }
+        }
+      }
+    },
     "@@rules_kotlin+//src/main/starlark/core/repositories:bzlmod_setup.bzl%rules_kotlin_extensions": {
       "general": {
         "bzlTransitiveDigest": "WDuVCwqV73DvcHB5Of+02lhUZgPxr9MqtpvMRyUi0eQ=",
