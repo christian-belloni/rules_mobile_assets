@@ -8,3 +8,7 @@
 
 !MODULE.bazel.lock
 !tools/resizer/Cargo.lock
+
+# Python bytecode
+__pycache__/
+*.pyc

@@ -64,7 +64,6 @@ PLATFORMS=(
     "x86_64-pc-windows-gnullvm|--platforms=@rules_rs//rs/platforms:x86_64-pc-windows-gnullvm --extra_toolchains=@llvm//toolchain:all --@rules_rust//rust/settings:experimental_use_cc_common_link=True"
 )
 TARGET="//tools/resizer:resizer"
-BINARY="resizer"
 ASSET="resizer"
 
 if [ -n "$BINARIES_ONLY" ]; then
@@ -139,7 +138,8 @@ PY
     fi
 fi
 
-# 4. Build every binary and attach it once the release exists.
+# 4. Seed the new release's toolchain archives from the previous release, then
+#    build every binary and attach it.
 DIST=$(mktemp -d)
 trap 'rm -rf "$DIST"' EXIT
 
@@ -148,6 +148,22 @@ if [ "$DRY_RUN" = 0 ]; then
         gh release view "$TAG" >/dev/null 2>&1 && break
         sleep 5
     done
+
+    # A fresh version has no assets yet, so builds at this version cannot
+    # resolve the prebuilt toolchain until archives exist under the new names.
+    existing=$(gh release view "$TAG" --json assets -q '.assets[].name' 2>/dev/null | grep -c "^$ASSET-" || true)
+    previous=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
+    if [ "$existing" = 0 ] && [ -n "$previous" ]; then
+        seed=$(mktemp -d)
+        gh release download "$previous" --pattern "$ASSET-*.tar.gz" --dir "$seed" || true
+        previous_version="${previous#v}"
+        for file in "$seed"/*.tar.gz; do
+            [ -e "$file" ] || continue
+            mv "$file" "$seed/$(basename "${file/${previous_version}/${NEXT}}")"
+        done
+        gh release upload "$TAG" --clobber "$seed"/*.tar.gz || true
+        rm -rf "$seed"
+    fi
 fi
 
 for platform in "${PLATFORMS[@]}"; do
@@ -161,17 +177,7 @@ for platform in "${PLATFORMS[@]}"; do
 
     # shellcheck disable=SC2086 # the flags are word-split on purpose
     bazel build -c opt "$TARGET" $flags
-
-    out="$DIST/$triple"
-    mkdir -p "$out"
-    case "$triple" in
-        *windows*) cp "bazel-bin/tools/resizer/$BINARY.exe" "$out/$BINARY.exe" ;;
-        *) cp "bazel-bin/tools/resizer/$BINARY" "$out/$BINARY" ;;
-    esac
-    if [ -f LICENSE ]; then
-        cp LICENSE "$out/"
-    fi
-    tar -C "$out" -czf "$DIST/$ASSET-$NEXT-$triple.tar.gz" .
+    python3 ci/package_binary.py resizer "$triple" "$TAG" "$DIST"
 done
 
 if [ "$DRY_RUN" = 0 ]; then

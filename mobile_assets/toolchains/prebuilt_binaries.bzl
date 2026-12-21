@@ -53,20 +53,7 @@ def _prebuilt_binary_repository_impl(rctx):
         url = template.format(version = rctx.attr.version, triple = triple, tool = tool)
     sha256 = rctx.attr.sha256s.get(triple, "")
 
-    result = rctx.download_and_extract(url = url, sha256 = sha256, allow_fail = True)
-    if not result.success:
-        # The release for this version hasn't been published yet (or has no
-        # binary for this platform). Fall back to building from source.
-        print("prebuilt binary %s for %s is unavailable; falling back to the source-built resizer" % (tool, triple))
-        rctx.file("BUILD.bazel", """
-load("@rules_mobile_assets//mobile_assets/toolchains:resizer_toolchain.bzl", "declare_resizer_toolchain")
-
-declare_resizer_toolchain(
-    name = "default",
-    visibility = ["//visibility:public"],
-)
-""")
-        return
+    rctx.download_and_extract(url = url, sha256 = sha256)
 
     windows = "windows" in triple
     binary = tool + (".exe" if windows else "")

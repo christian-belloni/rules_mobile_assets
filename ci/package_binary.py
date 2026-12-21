@@ -13,8 +13,8 @@ import tempfile
 from binaries import TOOLS
 
 
-def main():
-    tool, triple, tag, dist = sys.argv[1:5]
+def package(tool, triple, tag, dist):
+    """Packages the built binary and returns the archive path."""
     version = tag.removeprefix("v")
     info = TOOLS[tool]
 
@@ -38,7 +38,12 @@ def main():
         with tarfile.open(archive, "w:gz") as tar:
             for name in members:
                 tar.add(os.path.join(work, name), arcname=name)
-    print(archive)
+    return archive
+
+
+def main():
+    tool, triple, tag, dist = sys.argv[1:5]
+    print(package(tool, triple, tag, dist))
 
 
 if __name__ == "__main__":

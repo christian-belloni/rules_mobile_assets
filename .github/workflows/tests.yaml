@@ -26,6 +26,10 @@ jobs:
           bazel build //...
           # Exit code 4 means there are no test targets yet.
           bazel test //... --test_output=errors || [ $? -eq 4 ]
+      - name: CI script tests
+        run: |
+          python3 ci/binaries_test.py
+          python3 ci/binaries_changed_test.py
 
   examples:
     name: Examples
