@@ -1,5 +1,4 @@
 load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
-load(":resizer_toolchain.bzl", "declare_resizer_toolchain")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -19,9 +18,3 @@ bzl_library(
 )
 
 toolchain_type(name = "resizer_toolchain_type")
-
-# Source-built resizer, for development and for hosts without a prebuilt
-# binary. The default registered toolchain is the prebuilt one (see MODULE.bazel).
-# Select this one with:
-#   --extra_toolchains=//mobile_assets/toolchains:resizer
-declare_resizer_toolchain(name = "resizer")

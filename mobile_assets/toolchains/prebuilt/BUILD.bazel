@@ -1,0 +1,10 @@
+load("//mobile_assets/toolchains:resizer_toolchain.bzl", "declare_resizer_toolchain")
+
+package(default_visibility = ["//visibility:public"])
+
+# Prebuilt resizer downloaded for the host by the prebuilt_binaries extension.
+# Register with: register_toolchains("//mobile_assets/toolchains/prebuilt:all")
+declare_resizer_toolchain(
+    name = "resizer",
+    resizer = "@resizer_prebuilt//:resizer_bin",
+)

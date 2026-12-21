@@ -10,7 +10,7 @@ Usage in the root MODULE.bazel:
 prebuilt = use_extension("@rules_mobile_assets//mobile_assets/toolchains:prebuilt_binaries.bzl", "prebuilt_binaries")
 prebuilt.tool(name = "resizer_prebuilt", tool = "resizer")
 use_repo(prebuilt, "resizer_prebuilt")
-register_toolchains("@resizer_prebuilt//:default")
+register_toolchains("@rules_mobile_assets//mobile_assets/toolchains/prebuilt:all")
 ```
 
 Register `@rules_mobile_assets//mobile_assets/toolchains:resizer` instead (via
@@ -67,17 +67,9 @@ def _prebuilt_binary_repository_impl(rctx):
             fail("Failed to chmod the %s binary: %s" % (tool, result.stderr))
 
     rctx.file("BUILD.bazel", """
-load("@rules_mobile_assets//mobile_assets/toolchains:resizer_toolchain.bzl", "declare_resizer_toolchain")
-
 filegroup(
     name = "resizer_bin",
     srcs = ["{binary}"],
-    visibility = ["//visibility:public"],
-)
-
-declare_resizer_toolchain(
-    name = "default",
-    resizer = ":resizer_bin",
     visibility = ["//visibility:public"],
 )
 """.format(binary = binary))

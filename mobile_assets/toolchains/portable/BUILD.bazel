@@ -1,0 +1,7 @@
+load("//mobile_assets/toolchains:resizer_toolchain.bzl", "declare_resizer_toolchain")
+
+package(default_visibility = ["//visibility:public"])
+
+# Portable source-built resizer: works on any host with a Rust toolchain.
+# Register with: register_toolchains("//mobile_assets/toolchains/portable:all")
+declare_resizer_toolchain(name = "resizer")

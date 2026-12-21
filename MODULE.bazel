@@ -65,4 +65,4 @@ prebuilt.tool(
 )
 use_repo(prebuilt, "resizer_prebuilt")
 
-register_toolchains("@resizer_prebuilt//:default")
+register_toolchains("//mobile_assets/toolchains/prebuilt:all")

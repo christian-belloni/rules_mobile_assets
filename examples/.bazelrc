@@ -1,4 +1,4 @@
 # The examples build the resizer from source; consumers get the prebuilt binary.
-common --extra_toolchains=@rules_mobile_assets//mobile_assets/toolchains:resizer
+common --extra_toolchains=@rules_mobile_assets//mobile_assets/toolchains/portable:resizer
 
 build --incompatible_strict_action_env
