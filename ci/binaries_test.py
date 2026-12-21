@@ -22,6 +22,13 @@ class PlatformsTest(unittest.TestCase):
             by_triple["x86_64-pc-windows-gnullvm"]["platform"],
         )
 
+    def test_linux_legs_are_musl(self):
+        triples = [entry["triple"] for entry in platforms()]
+        self.assertIn("x86_64-unknown-linux-musl", triples)
+        self.assertIn("aarch64-unknown-linux-musl", triples)
+        self.assertNotIn("x86_64-unknown-linux-gnu", triples)
+        self.assertNotIn("aarch64-unknown-linux-gnu", triples)
+
 
 class ToolsToBuildTest(unittest.TestCase):
     def test_no_changes(self):

@@ -26,7 +26,7 @@ def _host_triple(rctx):
     if "mac" in os_name or "darwin" in os_name:
         os_part = "apple-darwin"
     elif "linux" in os_name:
-        os_part = "unknown-linux-gnu"
+        os_part = "unknown-linux-musl"
     elif "windows" in os_name:
         os_part = "pc-windows-gnullvm"
     else:

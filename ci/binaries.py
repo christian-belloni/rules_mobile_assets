@@ -23,8 +23,22 @@ TOOLS = {
 PLATFORMS = [
     {"triple": "aarch64-apple-darwin", "os": "macos-latest", "platform": ""},
     {"triple": "x86_64-apple-darwin", "os": "macos-15-intel", "platform": ""},
-    {"triple": "x86_64-unknown-linux-gnu", "os": "ubuntu-latest", "platform": ""},
-    {"triple": "aarch64-unknown-linux-gnu", "os": "ubuntu-24.04-arm", "platform": ""},
+    {
+        "triple": "x86_64-unknown-linux-musl",
+        "os": "ubuntu-latest",
+        "platform": (
+            "--platforms=@rules_rs//rs/platforms:x86_64-unknown-linux-musl "
+            "--extra_toolchains=@llvm//toolchain:all"
+        ),
+    },
+    {
+        "triple": "aarch64-unknown-linux-musl",
+        "os": "ubuntu-24.04-arm",
+        "platform": (
+            "--platforms=@rules_rs//rs/platforms:aarch64-unknown-linux-musl "
+            "--extra_toolchains=@llvm//toolchain:all"
+        ),
+    },
     {
         "triple": "x86_64-pc-windows-gnullvm",
         "os": "ubuntu-latest",
