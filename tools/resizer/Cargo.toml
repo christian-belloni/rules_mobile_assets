@@ -3,10 +3,11 @@
 [package]
 name = "resizer"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [dependencies]
-resvg = "0.43.0"
-clap = { version = "4.5", features = ["derive"] }
-image-webp = "0.2.4"
+resvg = "0.51.0"
+clap = { version = "4.6", features = ["derive"] }
+image-webp = "0.2.5"
+roxmltree = "0.21"
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "ico", "tiff", "webp"] }

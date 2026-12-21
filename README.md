@@ -37,6 +37,10 @@ load("@rules_mobile_assets//mobile_assets:setup.bzl", "rules_mobile_assets_setup
 rules_mobile_assets_setup()
 ```
 
+App icon SVGs must not contain `<text>` elements. No fonts are loaded (they
+would come from the host machine and make the output non-reproducible), so such
+SVGs are rejected at build time.
+
 ## Usage
 
 ### Assets definition

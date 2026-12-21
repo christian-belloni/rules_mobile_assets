@@ -44,23 +44,30 @@ fn main() {
             size,
             webp,
         } => {
-            let input = std::fs::canonicalize(&svg).unwrap().to_path_buf();
-            let mut opt = resvg::usvg::Options {
-                resources_dir: input.parent().map(|a| a.to_path_buf()),
-                ..Default::default()
-            };
-            opt.fontdb_mut().load_system_fonts();
-            let svg_data = std::fs::read(&input).unwrap();
-            let svg = resvg::usvg::Tree::from_data(&svg_data, &opt).unwrap();
+            // No fonts are loaded and no resources directory is provided, so the
+            // action only reads the SVG passed on the command line. SVGs that rely
+            // on text are rejected below.
+            let opt = resvg::usvg::Options::default();
+            let svg_data = std::fs::read(&svg).unwrap();
+
+            if contains_text(&svg_data) {
+                eprintln!(
+                    "error: {} contains <text> elements, which are not supported because no fonts are loaded",
+                    svg.display()
+                );
+                std::process::exit(1);
+            }
+
+            let tree = resvg::usvg::Tree::from_data(&svg_data, &opt, &resvg::usvg::Resolvers::default()).unwrap();
 
             let mut pixmap = resvg::tiny_skia::Pixmap::new(size, size).unwrap();
-            let current_size = svg.size();
+            let current_size = tree.size();
 
             let transform_x = size as f32 / current_size.width();
             let transform_y = size as f32 / current_size.height();
 
             resvg::render(
-                &svg,
+                &tree,
                 resvg::tiny_skia::Transform::from_scale(transform_x, transform_y),
                 &mut pixmap.as_mut(),
             );
@@ -89,6 +96,13 @@ fn main() {
             }
         }
     }
+}
+
+fn contains_text(svg_data: &[u8]) -> bool {
+    let text = std::str::from_utf8(svg_data).unwrap();
+    let doc = roxmltree::Document::parse(text).unwrap();
+    doc.descendants()
+        .any(|node| node.is_element() && node.tag_name().name() == "text")
 }
 
 #[derive(Debug, clap::Parser)]

@@ -1,4 +1,5 @@
 load("@aspect_bazel_lib//lib:strings.bzl", "hex")
+load("//mobile_assets/toolchains:resizer_toolchain.bzl", "RESIZER_TOOLCHAIN_TYPE")
 load(":common.bzl", "COMMON_ATTRS", "copy_image")
 load(":providers.bzl", "ColorProvider", "ColorResourceProvider", "ImageResourceProvider", "LocalizationProvider", "LocalizationResourceProvider", "SharedAssetProvider")
 
@@ -38,7 +39,7 @@ def _generate_size(ctx, app_icon, common_directory, size_folder, size):
     ctx.actions.run(
         inputs = app_icon.files,
         arguments = args,
-        executable = ctx.executable._resizer,
+        executable = ctx.toolchains[RESIZER_TOOLCHAIN_TYPE].resizer,
         outputs = [icon],
         mnemonic = "GenerateIcon",
     )
@@ -47,9 +48,13 @@ def _generate_size(ctx, app_icon, common_directory, size_folder, size):
 
 def _generate_images(ctx, images, common_directory):
     ret = []
+    seen = {}
     for image in images:
         values = _generate_image(ctx, image[ImageResourceProvider], common_directory)
         for v in values:
+            if v.path in seen:
+                fail("duplicate image output '{}': two image resources share the same basename".format(v.path))
+            seen[v.path] = True
             ret.append(v)
     return ret
 
@@ -109,14 +114,18 @@ def _hex(val):
         val = "0" + val
     return val
 
+def _languages(strings):
+    langs = {}
+    for localization in strings.localizations:
+        for lang in localization[LocalizationResourceProvider].values:
+            langs[lang] = True
+    return sorted(langs.keys())
+
 def _generate_strings(ctx, strings, common_directory):
     strings = strings[LocalizationProvider]
-    first = strings.localizations[0]
-    first = first[LocalizationResourceProvider]
-    langs = first.values.keys()
     files = []
     base_lang = strings.base_language
-    for lang in langs:
+    for lang in _languages(strings):
         files += _acc_lang(ctx, strings, common_directory, lang, lang == base_lang)
 
     return files
@@ -134,6 +143,8 @@ def _acc_lang(ctx, strings, common_directory, lang, is_base_language = False):
 
     for vals in strings.localizations:
         vals = vals[LocalizationResourceProvider]
+        if lang not in vals.values:
+            continue
         val = vals.values[lang]
         key = vals.key
         format += write_entry(key, val)
@@ -151,5 +162,6 @@ android_assets = rule(
     doc = "Extracts the necessary metadata from shared_assets and produces the required directory structure for android_{binary, library} resource_files",
     implementation = _android_assets_impl,
     attrs = COMMON_ATTRS,
-    output_to_genfiles=True
+    output_to_genfiles=True,
+    toolchains = [RESIZER_TOOLCHAIN_TYPE],
 )

@@ -1,3 +1,4 @@
+load("@aspect_bazel_lib//lib:copy_file.bzl", "copy_file_action")
 load("@aspect_bazel_lib//lib:strings.bzl", "hex")
 load(":common.bzl", "copy_image")
 load(":providers.bzl", "ColorProvider", "ColorResourceProvider", "ImageResourceProvider", "LocalizationProvider", "LocalizationResourceProvider", "SharedAssetProvider")
@@ -29,10 +30,10 @@ def _generate_image(ctx, image, common_directory):
     copy_image(ctx = ctx, image = dark_image, dest = dark_image_dest)
 
     contents_json = ctx.actions.declare_file("{}/Contents.json".format(resource_path))
-    ctx.actions.run_shell(
-        inputs = [ctx.file._apple_image_template],
-        command = "cp {} {}".format(ctx.file._apple_image_template.path, contents_json.path),
-        outputs = [contents_json],
+    ctx.actions.expand_template(
+        template = ctx.file._apple_image_template,
+        output = contents_json,
+        substitutions = {},
     )
 
     return [base_image_dest, dark_image_dest, contents_json]
@@ -88,11 +89,11 @@ COLOR_CONTENTS = """
 """
 
 def _hex(color):
-    str = hex(color).replace("0x", "")
-    if len(str) != 2:
-        return "0x0{}".format(str)
+    value = hex(color).replace("0x", "")
+    if len(value) != 2:
+        return "0x0{}".format(value)
     else:
-        return "0x{}".format(str)
+        return "0x{}".format(value)
 
 def _generate_color(ctx, color, common_directory):
     name = color.name
@@ -147,6 +148,8 @@ def _acc_lang(ctx, strings, common_directory, lang):
     format_plist = ""
     for vals in strings.localizations:
         vals = vals[LocalizationResourceProvider]
+        if lang not in vals.values:
+            continue
         val = vals.values[lang]
         key = vals.key
         if key in KNOWN_KEYS:
@@ -158,33 +161,35 @@ def _acc_lang(ctx, strings, common_directory, lang):
     ctx.actions.write(output = out_file_plist, content = format_plist)
     return [out_file, out_file_plist]
 
+def _languages(strings):
+    langs = {}
+    for localization in strings.localizations:
+        for lang in localization[LocalizationResourceProvider].values:
+            langs[lang] = True
+    return sorted(langs.keys())
+
 def generate_strings(ctx, strings, common_directory):
     strings = strings[LocalizationProvider]
-    first = strings.localizations[0]
-    first = first[LocalizationResourceProvider]
-    langs = first.values.keys()
     files = []
-    for lang in langs:
+    for lang in _languages(strings):
         files += _acc_lang(ctx, strings, common_directory, lang)
     return files
 
+def generate_others(ctx, others):
+    files = []
+    seen = {}
+    for other in others:
+        other = other.files.to_list()[0]
+        if other.basename in seen:
+            fail("duplicate asset '{}': two files with the same basename would overwrite each other".format(other.basename))
+        seen[other.basename] = True
+        files.append(generate_other(ctx, other))
+    return files
+
 def generate_other(ctx, other):
-    other = other.files.to_list()[0]
+    other_dest = ctx.actions.declare_file(other.basename)
 
-    other_name = other.basename
-
-    other_dest = ctx.actions.declare_file("{}".format(other_name))
-
-    cmd = "cp {other} {other_destination}".format(
-        other = other.path,
-        other_destination = other_dest.path,
-    )
-
-    ctx.actions.run_shell(
-        outputs = [other_dest],
-        command = cmd,
-        inputs = [other],
-    )
+    copy_file_action(ctx, src = other, dst = other_dest)
 
     return other_dest
 

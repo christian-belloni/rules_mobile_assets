@@ -1,4 +1,6 @@
-load(":apple.bzl", "generate_colors", "generate_images", "generate_other", "generate_strings")
+load("@aspect_bazel_lib//lib:copy_file.bzl", "COPY_FILE_TOOLCHAINS")
+load("//mobile_assets/toolchains:resizer_toolchain.bzl", "RESIZER_TOOLCHAIN_TYPE")
+load(":apple.bzl", "generate_colors", "generate_images", "generate_others", "generate_strings")
 load(":common.bzl", "COMMON_ATTRS")
 load(":providers.bzl", "ColorProvider", "ColorResourceProvider", "ImageResourceProvider", "LocalizationProvider", "LocalizationResourceProvider", "SharedAssetProvider")
 
@@ -18,8 +20,7 @@ def _macos_assets_impl(ctx):
     strings = generate_strings(ctx, resources.strings, "%s/Localizations" % ctx.attr.name)
     others = []
     if resources.others != None:
-        for dep in resources.others:
-            others.append(generate_other(ctx, dep))
+        others = generate_others(ctx, resources.others)
 
     return DefaultInfo(
         files = depset(images + icon + [root_contents] + colors + strings + others),
@@ -31,7 +32,8 @@ macos_assets = rule(
         "_apple_image_template": attr.label(default = "@rules_mobile_assets//mobile_assets/private/templates:apple_image_template.tpl", allow_single_file = True),
         "_apple_color_template": attr.label(default = "@rules_mobile_assets//mobile_assets/private/templates:apple_color_template.tpl", allow_single_file = True),
     } | COMMON_ATTRS,
-    output_to_genfiles=True
+    output_to_genfiles=True,
+    toolchains = COPY_FILE_TOOLCHAINS + [RESIZER_TOOLCHAIN_TYPE],
 )
 
 EMPTY_CONTENTS = """
@@ -149,18 +151,11 @@ def _generate_macos_app_icon(ctx, app_icon, common_directory):
         ctx.actions.run(
             inputs = app_icon.files,
             arguments = args,
-            executable = ctx.executable._resizer,
+            executable = ctx.toolchains[RESIZER_TOOLCHAIN_TYPE].resizer,
             outputs = [icon],
             mnemonic = "GenerateIcon",
         )
 
-        # ctx.actions.run_shell(
-        #     outputs = [icon],
-        #     command = cmd,
-        #     inputs = app_icon.files,
-        #     mnemonic = "GenerateIcon",
-        #     use_default_shell_env = True,
-        # )
         icons.append(icon)
 
     return icons

@@ -6,4 +6,5 @@
 
 **/target/
 
+!MODULE.bazel.lock
 !tools/resizer/Cargo.lock
