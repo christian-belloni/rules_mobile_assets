@@ -1,0 +1,19 @@
+load("@rules_mobile_assets//mobile_assets:android.bzl", "android_assets")
+load("@rules_mobile_assets//mobile_assets:ios.bzl", "ios_assets")
+load("@rules_mobile_assets//mobile_assets:macos.bzl", "macos_assets")
+
+# No Rust toolchain is registered: the prebuilt resizer toolchain must be used.
+ios_assets(
+    name = "ios",
+    resources = "//assets:shared",
+)
+
+macos_assets(
+    name = "macos",
+    resources = "//assets:shared",
+)
+
+android_assets(
+    name = "android",
+    resources = "//assets:shared",
+)

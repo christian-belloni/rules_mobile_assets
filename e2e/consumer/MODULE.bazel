@@ -1,0 +1,5 @@
+bazel_dep(name = "rules_mobile_assets", version = "1.0.2")
+local_path_override(
+    module_name = "rules_mobile_assets",
+    path = "../..",
+)

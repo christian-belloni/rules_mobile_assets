@@ -1,0 +1,51 @@
+load(
+    "@rules_mobile_assets//mobile_assets:defs.bzl",
+    "color_asset",
+    "color_resource",
+    "image_resource",
+    "shared_assets",
+    "string_collection",
+    "string_resource",
+)
+
+shared_assets(
+    name = "shared",
+    app_icon = "icon.svg",
+    colors = [":brand"],
+    images = [":image"],
+    others = ["other.txt"],
+    strings = ":locales",
+    visibility = ["//visibility:public"],
+)
+
+image_resource(
+    name = "image",
+    base_image = "image.png",
+)
+
+color_resource(
+    name = "brand",
+    base_color = ":brand_base",
+)
+
+color_asset(
+    name = "brand_base",
+    alpha = 255,
+    blue = 30,
+    green = 20,
+    red = 10,
+)
+
+string_collection(
+    name = "locales",
+    base_language = "en",
+    localizations = [":hello"],
+)
+
+string_resource(
+    name = "hello",
+    values = {
+        "en": "Hello",
+        "it": "Ciao",
+    },
+)

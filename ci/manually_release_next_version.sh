@@ -107,7 +107,7 @@ if [ -z "$BINARIES_ONLY" ]; then
 import sys
 
 current, next_version = sys.argv[1], sys.argv[2]
-for path in ["MODULE.bazel", "README.md"]:
+for path in ["MODULE.bazel", "README.md", "e2e/consumer/MODULE.bazel"]:
     text = open(path).read()
     limit = 1 if path == "MODULE.bazel" else -1
     text = text.replace("releases/download/v%s/" % current, "releases/download/v%s/" % next_version)

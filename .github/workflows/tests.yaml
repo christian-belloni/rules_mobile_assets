@@ -31,6 +31,22 @@ jobs:
             python3 "$test"
           done
 
+  consumer:
+    name: Downstream consumer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: bazel-contrib/setup-bazel@0.19.2
+        with:
+          bazelisk-cache: true
+          disk-cache: rules_mobile_assets-consumer-${{ runner.os }}
+          external-cache: true
+          module-root: e2e/consumer
+          repository-cache: true
+      - name: Build
+        working-directory: e2e/consumer
+        run: bazel build //...
+
   examples:
     name: Examples
     runs-on: macos-latest

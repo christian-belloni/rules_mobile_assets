@@ -1,5 +1,8 @@
 # Standalone example module.
 examples
 
+# Downstream consumer module.
+e2e/consumer
+
 # Local Cargo output.
 tools/resizer/target
