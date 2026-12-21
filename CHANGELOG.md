@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1
+
+- Add an MIT license, included in packaged archives.
+- Split the resizer toolchain into portable (source-built) and prebuilt
+  variants; the prebuilt toolchain is registered by default.
+- Build the Windows binary with windows-gnullvm on Linux and the Intel macOS
+  binary on an Intel runner.
+- Keep release notes in sync when re-uploading the source archive, and verify
+  their integrity after attaching binaries.
+
 ## 1.0.0
 
 First stable release.

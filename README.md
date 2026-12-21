@@ -24,8 +24,8 @@ load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 http_archive(
     name = "rules_mobile_assets",
     sha256 = "<sha256 of the release archive>",
-    strip_prefix = "rules_mobile_assets-1.0.0",
-    url = "https://github.com/christian-belloni/rules_mobile_assets/releases/download/v1.0.0/rules_mobile_assets-1.0.0.tar.gz",
+    strip_prefix = "rules_mobile_assets-1.0.1",
+    url = "https://github.com/christian-belloni/rules_mobile_assets/releases/download/v1.0.1/rules_mobile_assets-1.0.1.tar.gz",
 )
 
 load("@rules_mobile_assets//mobile_assets:repositories.bzl", "rules_mobile_assets_dependencies")
