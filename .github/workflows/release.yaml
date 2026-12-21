@@ -145,6 +145,11 @@ jobs:
 
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "dist/${source}" --clobber
+            # Keep the installation notes in sync with the (possibly rebuilt) archive.
+            gh release view "$tag" --json body -q .body \
+              | sed -E "s|integrity = \"sha256-[^\"]*\"|integrity = \"${integrity}\"|" \
+              > body.md
+            gh release edit "$tag" --notes-file body.md
           else
             gh release create "$tag" "dist/${source}" \
               --title "$tag" \
