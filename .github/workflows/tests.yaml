@@ -28,8 +28,9 @@ jobs:
           bazel test //... --test_output=errors || [ $? -eq 4 ]
       - name: CI script tests
         run: |
-          python3 ci/binaries_test.py
-          python3 ci/binaries_changed_test.py
+          for test in ci/*_test.py; do
+            python3 "$test"
+          done
 
   examples:
     name: Examples
