@@ -332,7 +332,7 @@
     },
     "@@rules_mobile_assets+//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binaries": {
       "general": {
-        "bzlTransitiveDigest": "xc8ankmEuIlaxnQuJ85i9DaRo6Xc04L/iWQMdWStaIk=",
+        "bzlTransitiveDigest": "KOv1uRYTqQPifnqWd6RAxnyMT7aCwTcHr7IWukfkoJ8=",
         "usagesDigest": "FW9eXZiEmU7BscANKsk3+nssSgFfUdVY0bxaliSelhE=",
         "recordedInputs": [],
         "generatedRepoSpecs": {

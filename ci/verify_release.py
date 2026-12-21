@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Verifies the integrity advertised in a release's notes against its archive.
+"""Verifies release integrity.
+
+Checks the source archive against the SRI advertised in the release notes and
+every binary archive against its published `.sha256` sidecar.
 
 usage: verify_release.py [<tag>]   (defaults to the latest tag)
 """
@@ -11,6 +14,39 @@ import re
 import subprocess
 import sys
 import tempfile
+
+
+def _download(tag, work, *patterns):
+    args = ["gh", "release", "download", tag, "--dir", work, "--clobber"]
+    for pattern in patterns:
+        args += ["--pattern", pattern]
+    subprocess.run(args, check=True)
+
+
+def _sha256(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def _check_binaries(tag, work):
+    _download(tag, work, "resizer-*.tar.gz", "resizer-*.tar.gz.sha256")
+    archives = sorted(name for name in os.listdir(work) if name.endswith(".tar.gz"))
+    if not archives:
+        return ["no binary archives found"]
+
+    failures = []
+    for archive in archives:
+        path = os.path.join(work, archive)
+        sidecar = path + ".sha256"
+        if not os.path.exists(sidecar):
+            failures.append("%s: missing checksum sidecar" % archive)
+            continue
+        with open(sidecar) as f:
+            expected = f.read().split()[0]
+        actual = _sha256(path)
+        if actual != expected:
+            failures.append("%s: expected %s, got %s" % (archive, expected, actual))
+    return failures
 
 
 def main():
@@ -31,16 +67,22 @@ def main():
 
     version = tag.removeprefix("v")
     asset = "rules_mobile_assets-%s.tar.gz" % version
+
+    failures = []
     with tempfile.TemporaryDirectory() as work:
-        subprocess.run(
-            ["gh", "release", "download", tag, "--pattern", asset, "--dir", work, "--clobber"],
-            check=True,
-        )
+        _download(tag, work, asset)
         digest = hashlib.sha256(open(os.path.join(work, asset), "rb").read()).digest()
         actual = "sha256-" + base64.b64encode(digest).decode()
+        if actual != expected:
+            failures.append("%s: notes say %s, actual %s" % (asset, expected, actual))
 
-    print("%s: %s" % (tag, "ok" if actual == expected else "MISMATCH (notes %s, actual %s)" % (expected, actual)))
-    sys.exit(0 if actual == expected else 1)
+        failures.extend(_check_binaries(tag, work))
+
+    if failures:
+        for failure in failures:
+            print(failure, file=sys.stderr)
+        sys.exit(1)
+    print("%s: ok" % tag)
 
 
 if __name__ == "__main__":

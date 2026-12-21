@@ -4,6 +4,7 @@
 usage: package_binary.py <tool> <triple> <tag> <dist dir>
 """
 
+import hashlib
 import os
 import shutil
 import sys
@@ -38,6 +39,11 @@ def package(tool, triple, tag, dist):
         with tarfile.open(archive, "w:gz") as tar:
             for name in members:
                 tar.add(os.path.join(work, name), arcname=name)
+
+    with open(archive, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+    with open(archive + ".sha256", "w") as f:
+        f.write("%s  %s\n" % (digest, os.path.basename(archive)))
     return archive
 
 

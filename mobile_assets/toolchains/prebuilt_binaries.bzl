@@ -52,6 +52,15 @@ def _prebuilt_binary_repository_impl(rctx):
         template = rctx.attr.url_template or _DEFAULT_URL_TEMPLATE
         url = template.format(version = rctx.attr.version, triple = triple, tool = tool)
     sha256 = rctx.attr.sha256s.get(triple, "")
+    if not sha256:
+        # The release publishes a `<archive>.sha256` sidecar next to each archive.
+        checksum = rctx.download(
+            url = url + ".sha256",
+            output = "archive.sha256",
+            allow_fail = True,
+        )
+        if checksum.success:
+            sha256 = rctx.read("archive.sha256").split(" ")[0]
 
     rctx.download_and_extract(url = url, sha256 = sha256)
 

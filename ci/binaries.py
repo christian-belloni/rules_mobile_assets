@@ -77,6 +77,7 @@ def main():
     commands.add_parser("matrix", help="Print the platform matrix include JSON.")
     commands.add_parser("tools", help="Print the tool keys, one per line.")
     commands.add_parser("detect", help="Print 'key binary asset' lines for change detection.")
+    commands.add_parser("platforms", help="Print 'triple|flags' lines.")
     args = parser.parse_args()
 
     if args.command == "matrix":
@@ -86,6 +87,9 @@ def main():
     elif args.command == "detect":
         for tool, info in TOOLS.items():
             print("%s %s %s" % (tool, info["binary"], info["asset"]))
+    elif args.command == "platforms":
+        for platform in PLATFORMS:
+            print("%s|%s" % (platform["triple"], platform["platform"]))
 
 
 if __name__ == "__main__":

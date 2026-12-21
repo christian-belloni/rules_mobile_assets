@@ -16,6 +16,7 @@ def download_previous(tag, repository, directory):
             "gh", "release", "download", tag,
             "-R", repository,
             "--pattern", "*-*.tar.gz",
+            "--pattern", "*-*.tar.gz.sha256",
             "--dir", directory,
             "--clobber",
         ],
@@ -44,11 +45,14 @@ def main():
             previous_dir = os.path.join("previous", tool)
             os.makedirs(previous_dir, exist_ok=True)
             download_previous(previous, repository, previous_dir)
-            for path in glob.glob(os.path.join(previous_dir, info["asset"] + "-*.tar.gz")):
+            for path in glob.glob(os.path.join(previous_dir, info["asset"] + "-*")):
                 name = os.path.basename(path).replace(previous_version, version)
                 shutil.copy2(path, os.path.join(dist, name))
 
-    files = sorted(glob.glob(os.path.join(dist, "*.tar.gz")))
+    files = sorted(
+        glob.glob(os.path.join(dist, "*.tar.gz"))
+        + glob.glob(os.path.join(dist, "*.tar.gz.sha256"))
+    )
     if files:
         subprocess.run(["gh", "release", "upload", tag, "--clobber"] + files, check=True)
     else:

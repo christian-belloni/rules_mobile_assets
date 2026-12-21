@@ -196,7 +196,7 @@ jobs:
         if: ${{ !matrix.skip }}
         with:
           name: binary-${{ matrix.triple }}
-          path: dist/*.tar.gz
+          path: dist/*.tar.gz*
           if-no-files-found: ignore
 
   attach:
