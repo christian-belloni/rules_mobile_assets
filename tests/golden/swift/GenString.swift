@@ -2,11 +2,7 @@
 
 import Foundation
 
-public enum GenString: String, CaseIterable {
-    case greeting
-    case farewell
-
-    public var localized: String {
-        NSLocalizedString(rawValue, comment: "")
-    }
+public enum GenString {
+    public static var greeting: String { NSLocalizedString("greeting", comment: "") }
+    public static var farewell: String { NSLocalizedString("farewell", comment: "") }
 }

@@ -97,16 +97,11 @@ def _render_image(prefix, entries, swiftui):
 def _render_string(prefix, entries):
     lines = [
         _HEADER + "import Foundation\n",
-        "public enum %sString: String, CaseIterable {" % prefix,
+        "public enum %sString {" % prefix,
     ]
-    for _, case in entries:
-        lines.append("    case %s" % case)
-    lines.append("""
-    public var localized: String {
-        NSLocalizedString(rawValue, comment: "")
-    }
-}
-""")
+    for key, case in entries:
+        lines.append("    public static var %s: String { NSLocalizedString(\"%s\", comment: \"\") }" % (case, key))
+    lines.append("}\n")
     return "\n".join(lines)
 
 def _swift_asset_constants_impl(ctx):
