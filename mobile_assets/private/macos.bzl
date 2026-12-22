@@ -137,24 +137,25 @@ def _generate_macos_app_icon(ctx, app_icon, common_directory):
     ctx.actions.write(output = contents_json, content = APP_ICON_CONTENTS)
 
     icons = []
-    icons.append(contents_json)
 
-    for f in SIZES:
-        filename = f
-        size = SIZES[f].split("x")[0]
-
+    args = ctx.actions.args()
+    args.add("resize")
+    args.add("--svg", app_icon)
+    for filename in SIZES:
+        size = SIZES[filename].split("x")[0]
         icon = ctx.actions.declare_file("{}/{}".format(base_directory, filename))
-
-        args = ["resize", "--svg", app_icon[DefaultInfo].files.to_list()[0].path, "--size", size, "--out", icon.path]
-
-        ctx.actions.run(
-            inputs = app_icon.files,
-            arguments = args,
-            executable = ctx.toolchains[RESIZER_TOOLCHAIN_TYPE].resizer,
-            outputs = [icon],
-            mnemonic = "GenerateIcon",
-        )
-
+        args.add("--size", size)
+        args.add("--out", icon)
         icons.append(icon)
 
-    return icons
+    # One process parses the SVG once and renders every size.
+    ctx.actions.run(
+        inputs = [app_icon],
+        arguments = [args],
+        executable = ctx.toolchains[RESIZER_TOOLCHAIN_TYPE].resizer,
+        outputs = icons,
+        mnemonic = "GenerateIcon",
+        execution_requirements = {"supports-path-mapping": "1"},
+    )
+
+    return [contents_json] + icons

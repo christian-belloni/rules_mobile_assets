@@ -26,25 +26,31 @@ SIZES = {
 }
 
 def _generate_app_icons(ctx, app_icon, common_directory):
-    ret = []
-    for f in SIZES:
-        ret.append(_generate_size(ctx, app_icon, common_directory, f, SIZES[f]))
-    return ret
+    icons = []
+    sizes = []
+    for size_folder in SIZES:
+        icons.append(ctx.actions.declare_file("{}/mipmap-{}/ic_launcher.webp".format(common_directory, size_folder)))
+        sizes.append(SIZES[size_folder])
 
-def _generate_size(ctx, app_icon, common_directory, size_folder, size):
-    icon = ctx.actions.declare_file("{}/mipmap-{}/ic_launcher.webp".format(common_directory, size_folder))
+    args = ctx.actions.args()
+    args.add("resize")
+    args.add("--svg", app_icon)
+    for size, icon in zip(sizes, icons):
+        args.add("--size", str(size))
+        args.add("--out", icon)
+    args.add("--webp")
 
-    args = ["resize", "--svg", app_icon[DefaultInfo].files.to_list()[0].path, "--size", "%s" % size, "--out", icon.path, "--webp"]
-
+    # One process parses the SVG once and renders every density.
     ctx.actions.run(
-        inputs = app_icon.files,
-        arguments = args,
+        inputs = [app_icon],
+        arguments = [args],
         executable = ctx.toolchains[RESIZER_TOOLCHAIN_TYPE].resizer,
-        outputs = [icon],
+        outputs = icons,
         mnemonic = "GenerateIcon",
+        execution_requirements = {"supports-path-mapping": "1"},
     )
 
-    return icon
+    return icons
 
 def _generate_images(ctx, images, common_directory):
     ret = []
@@ -59,10 +65,8 @@ def _generate_images(ctx, images, common_directory):
     return ret
 
 def _generate_image(ctx, image, common_directory):
-    base_image = image.base_image[DefaultInfo].files.to_list()[0]
-    dark_image = base_image
-    if image.dark_theme != None:
-        dark_image = image.dark_theme[DefaultInfo].files.to_list()[0]
+    base_image = image.base_image
+    dark_image = image.dark_theme or base_image
 
     base_image_name = base_image.basename.split(".")[0]
 
@@ -80,18 +84,18 @@ def _generate_colors(ctx, colors, common_directory):
     base_out = ctx.actions.declare_file("{}/values/colors.xml".format(common_directory))
     dark_out = ctx.actions.declare_file("{}/values-night/colors.xml".format(common_directory))
 
-    format_base = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n"
-    format_dark = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n"
+    format_base = ["<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n"]
+    format_dark = ["<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n"]
 
     for color in colors:
         base, dark = _generate_color(ctx, color[ColorResourceProvider], common_directory)
-        format_base += base
-        format_dark += dark
-    format_base += "</resources>"
-    format_dark += "</resources>"
+        format_base.append(base)
+        format_dark.append(dark)
+    format_base.append("</resources>")
+    format_dark.append("</resources>")
 
-    ctx.actions.write(output = base_out, content = format_base)
-    ctx.actions.write(output = dark_out, content = format_dark)
+    ctx.actions.write(output = base_out, content = "".join(format_base))
+    ctx.actions.write(output = dark_out, content = "".join(format_dark))
 
     return [base_out, dark_out]
 
@@ -116,35 +120,34 @@ def _hex(val):
         val = "0" + val
     return val
 
-def _languages(strings):
-    langs = {}
+def _localization_entries(strings):
+    """Groups (key, value) pairs by language in one pass."""
+    entries = {}
     for localization in strings.localizations:
-        for lang in localization[LocalizationResourceProvider].values:
-            langs[lang] = True
-    return sorted(langs.keys())
+        localization = localization[LocalizationResourceProvider]
+        for lang, value in localization.values.items():
+            if lang not in entries:
+                entries[lang] = []
+            entries[lang].append((localization.key, value))
+    return entries
 
 def _generate_strings(ctx, strings, common_directory):
     strings = strings[LocalizationProvider]
+    entries = _localization_entries(strings)
     files = []
-    for lang in _languages(strings):
-        files += _acc_lang(ctx, strings, common_directory, lang)
+    for lang in sorted(entries.keys()):
+        files += _acc_lang(ctx, entries[lang], common_directory, lang)
 
     return files
 
-def _acc_lang(ctx, strings, common_directory, lang):
+def _acc_lang(ctx, entries, common_directory, lang):
     out_file = ctx.actions.declare_file("{}/values-{}/lang.xml".format(common_directory, lang))
 
-    format = """<?xml version="1.0" encoding="utf-8"?>\n<resources>\n"""
-
-    for vals in strings.localizations:
-        vals = vals[LocalizationResourceProvider]
-        if lang not in vals.values:
-            continue
-        val = vals.values[lang]
-        key = vals.key
-        format += write_entry(key, val)
-    format += "\n</resources>"
-    ctx.actions.write(output = out_file, content = format)
+    format = ["""<?xml version="1.0" encoding="utf-8"?>\n<resources>\n"""]
+    for key, val in entries:
+        format.append(write_entry(key, val))
+    format.append("\n</resources>")
+    ctx.actions.write(output = out_file, content = "".join(format))
 
     return [out_file]
 

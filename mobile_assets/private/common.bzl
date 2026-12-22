@@ -6,10 +6,16 @@ COMMON_ATTRS = {
 }
 
 def copy_image(*, ctx, image, dest):
+    args = ctx.actions.args()
+    args.add("convert")
+    args.add("--image", image)
+    args.add("--out", dest)
+
     ctx.actions.run(
         inputs = [image],
-        arguments = ["convert", "--image", image.path, "--out", dest.path],
+        arguments = [args],
         executable = ctx.toolchains[RESIZER_TOOLCHAIN_TYPE].resizer,
         outputs = [dest],
         mnemonic = "GenerateImage",
+        execution_requirements = {"supports-path-mapping": "1"},
     )

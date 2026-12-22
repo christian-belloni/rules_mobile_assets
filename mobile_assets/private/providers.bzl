@@ -1,14 +1,14 @@
 SharedAssetProvider = provider(doc = "Shared assets info", fields = {
-    "app_icon": "App icon",
-    "images": "Images",
-    "strings": "Strings",
-    "colors": "Colors",
-    "others": "Other assets",
+    "app_icon": "App icon file",
+    "images": "Image resource targets",
+    "strings": "Localization collection target",
+    "colors": "Color resource targets",
+    "others": "Other asset files",
 })
 
 ImageResourceProvider = provider(doc = "Image resource", fields = {
-    "base_image": "Base image",
-    "dark_theme": "Dark theme image",
+    "base_image": "Base image file",
+    "dark_theme": "Dark theme image file",
 })
 
 ColorProvider = provider(doc = "Color definition", fields = {

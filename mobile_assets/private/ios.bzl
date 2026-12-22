@@ -71,14 +71,19 @@ def _generate_ios_app_icon(ctx, app_icon, common_directory):
 
     universal_icon = ctx.actions.declare_file("%s/universal.png" % base_directory)
 
-    args = ["resize", "--svg", app_icon[DefaultInfo].files.to_list()[0].path, "--size", "1024", "--out", universal_icon.path]
+    args = ctx.actions.args()
+    args.add("resize")
+    args.add("--svg", app_icon)
+    args.add("--size", "1024")
+    args.add("--out", universal_icon)
 
     ctx.actions.run(
-        inputs = app_icon.files,
-        arguments = args,
+        inputs = [app_icon],
+        arguments = [args],
         executable = ctx.toolchains[RESIZER_TOOLCHAIN_TYPE].resizer,
         outputs = [universal_icon],
         mnemonic = "GenerateIcon",
+        execution_requirements = {"supports-path-mapping": "1"},
     )
 
     return [universal_icon, contents_json]

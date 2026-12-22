@@ -5,7 +5,7 @@ use std::{
 };
 
 use clap::{Parser, Subcommand};
-use image::{codecs::png::PngEncoder, GenericImageView, ImageEncoder, ImageReader};
+use image::{codecs::png::PngEncoder, GenericImageView, ImageEncoder};
 use image_webp::WebPEncoder;
 use resvg::tiny_skia::PremultipliedColorU8;
 
@@ -13,12 +13,15 @@ fn main() {
     let args = Args::parse();
     match args.command {
         Command::Convert { image, out } => {
-            let image = ImageReader::open(&image)
-                .unwrap()
-                .with_guessed_format()
-                .unwrap()
-                .decode()
-                .unwrap();
+            let data = std::fs::read(&image).unwrap();
+
+            // Already PNG: skip the decode/encode round trip.
+            if image::guess_format(&data).unwrap() == image::ImageFormat::Png {
+                std::fs::write(&out, &data).unwrap();
+                return;
+            }
+
+            let image = image::load_from_memory(&data).unwrap();
             let mut out = BufWriter::new(
                 std::fs::OpenOptions::new()
                     .write(true)
@@ -44,6 +47,11 @@ fn main() {
             size,
             webp,
         } => {
+            if size.is_empty() || size.len() != out.len() {
+                eprintln!("error: --size and --out must be repeated the same number of times");
+                std::process::exit(2);
+            }
+
             // No fonts are loaded and no resources directory is provided, so the
             // action only reads the SVG passed on the command line. SVGs that rely
             // on text are rejected below.
@@ -56,40 +64,44 @@ fn main() {
             }
 
             let tree = resvg::usvg::Tree::from_data(&svg_data, &opt, &resvg::usvg::Resolvers::default()).unwrap();
-
-            let mut pixmap = resvg::tiny_skia::Pixmap::new(size, size).unwrap();
             let current_size = tree.size();
 
-            let transform_x = size as f32 / current_size.width();
-            let transform_y = size as f32 / current_size.height();
+            // Parse once, render every requested size.
+            for (size, out) in size.iter().zip(out.iter()) {
+                let size = *size;
+                let mut pixmap = resvg::tiny_skia::Pixmap::new(size, size).unwrap();
 
-            resvg::render(
-                &tree,
-                resvg::tiny_skia::Transform::from_scale(transform_x, transform_y),
-                &mut pixmap.as_mut(),
-            );
+                let transform_x = size as f32 / current_size.width();
+                let transform_y = size as f32 / current_size.height();
 
-            pixmap.pixels_mut().iter_mut().for_each(|pix| {
-                if !pix.is_opaque() {
-                    *pix = PremultipliedColorU8::from_rgba(255, 255, 255, 255).unwrap()
+                resvg::render(
+                    &tree,
+                    resvg::tiny_skia::Transform::from_scale(transform_x, transform_y),
+                    &mut pixmap.as_mut(),
+                );
+
+                pixmap.pixels_mut().iter_mut().for_each(|pix| {
+                    if !pix.is_opaque() {
+                        *pix = PremultipliedColorU8::from_rgba(255, 255, 255, 255).unwrap()
+                    }
+                });
+
+                if webp {
+                    let out = File::create(out).unwrap();
+                    let mut out = BufWriter::new(out);
+                    let encoder = WebPEncoder::new(&mut out);
+                    encoder
+                        .encode(
+                            pixmap.data(),
+                            pixmap.width(),
+                            pixmap.height(),
+                            image_webp::ColorType::Rgba8,
+                        )
+                        .unwrap();
+                    out.flush().unwrap();
+                } else {
+                    pixmap.save_png(out).unwrap();
                 }
-            });
-
-            if webp {
-                let out = File::create(&out).unwrap();
-                let mut out = BufWriter::new(out);
-                let encoder = WebPEncoder::new(&mut out);
-                encoder
-                    .encode(
-                        pixmap.data(),
-                        pixmap.width(),
-                        pixmap.height(),
-                        image_webp::ColorType::Rgba8,
-                    )
-                    .unwrap();
-                out.flush().unwrap();
-            } else {
-                pixmap.save_png(&out).unwrap();
             }
         }
     }
@@ -178,12 +190,12 @@ enum Command {
         #[clap(long)]
         /// Input svg
         svg: PathBuf,
-        #[clap(long)]
-        /// Output path
-        out: PathBuf,
-        #[clap(long)]
-        /// Output size in pixels
-        size: u32,
+        #[clap(long, num_args = 1..)]
+        /// Output path; repeat once per size
+        out: Vec<PathBuf>,
+        #[clap(long, num_args = 1..)]
+        /// Output size in pixels; repeat once per output
+        size: Vec<u32>,
 
         #[clap(long, default_value = "false")]
         webp: bool,

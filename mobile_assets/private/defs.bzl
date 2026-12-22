@@ -2,11 +2,11 @@ load(":providers.bzl", "ColorProvider", "ColorResourceProvider", "ImageResourceP
 
 def _shared_assets_impl(ctx):
     return SharedAssetProvider(
-        app_icon = ctx.attr.app_icon,
+        app_icon = ctx.file.app_icon,
         images = ctx.attr.images,
         strings = ctx.attr.strings,
         colors = ctx.attr.colors,
-        others = ctx.attr.others,
+        others = ctx.files.others,
     )
 
 shared_assets = rule(
@@ -22,8 +22,8 @@ shared_assets = rule(
 
 def _image_resource_impl(ctx):
     return ImageResourceProvider(
-        base_image = ctx.attr.base_image,
-        dark_theme = ctx.attr.dark_theme,
+        base_image = ctx.file.base_image,
+        dark_theme = ctx.file.dark_theme,
     )
 
 image_resource = rule(

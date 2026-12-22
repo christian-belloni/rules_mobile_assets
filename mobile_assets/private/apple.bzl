@@ -16,10 +16,8 @@ def generate_images(ctx, images, common_directory):
     return ret
 
 def _generate_image(ctx, image, common_directory):
-    base_image = image.base_image[DefaultInfo].files.to_list()[0]
-    dark_image = base_image
-    if image.dark_theme != None:
-        dark_image = image.dark_theme[DefaultInfo].files.to_list()[0]
+    base_image = image.base_image
+    dark_image = image.dark_theme or base_image
 
     base_image_name = base_image.basename.split(".")[0]
 
@@ -145,45 +143,44 @@ KNOWN_KEYS = [
     "NSAppleMusicUsageDescription",
 ]
 
-def _acc_lang(ctx, strings, common_directory, lang):
+def _localization_entries(strings):
+    """Groups (key, value) pairs by language in one pass."""
+    entries = {}
+    for localization in strings.localizations:
+        localization = localization[LocalizationResourceProvider]
+        for lang, value in localization.values.items():
+            if lang not in entries:
+                entries[lang] = []
+            entries[lang].append((localization.key, value))
+    return entries
+
+def _acc_lang(ctx, entries, common_directory, lang):
     out_file = ctx.actions.declare_file("{}/{}.lproj/Localizable.strings".format(common_directory, lang))
     out_file_plist = ctx.actions.declare_file("{}/{}.lproj/InfoPlist.strings".format(common_directory, lang))
-    format = ""
-    format_plist = ""
-    for vals in strings.localizations:
-        vals = vals[LocalizationResourceProvider]
-        if lang not in vals.values:
-            continue
-        val = vals.values[lang]
-        key = vals.key
+    format = []
+    format_plist = []
+    for key, val in entries:
         if key in KNOWN_KEYS:
-            format_plist += "\"{}\" = \"{}\";\n".format(key, val)
+            format_plist.append("\"{}\" = \"{}\";\n".format(key, val))
         else:
-            format += "\"{}\" = \"{}\";\n".format(key, val)
+            format.append("\"{}\" = \"{}\";\n".format(key, val))
 
-    ctx.actions.write(output = out_file, content = format)
-    ctx.actions.write(output = out_file_plist, content = format_plist)
+    ctx.actions.write(output = out_file, content = "".join(format))
+    ctx.actions.write(output = out_file_plist, content = "".join(format_plist))
     return [out_file, out_file_plist]
-
-def _languages(strings):
-    langs = {}
-    for localization in strings.localizations:
-        for lang in localization[LocalizationResourceProvider].values:
-            langs[lang] = True
-    return sorted(langs.keys())
 
 def generate_strings(ctx, strings, common_directory):
     strings = strings[LocalizationProvider]
+    entries = _localization_entries(strings)
     files = []
-    for lang in _languages(strings):
-        files += _acc_lang(ctx, strings, common_directory, lang)
+    for lang in sorted(entries.keys()):
+        files += _acc_lang(ctx, entries[lang], common_directory, lang)
     return files
 
 def generate_others(ctx, others):
     files = []
     seen = {}
     for other in others:
-        other = other.files.to_list()[0]
         if other.basename in seen:
             fail("duplicate asset '{}': two files with the same basename would overwrite each other".format(other.basename))
         seen[other.basename] = True
@@ -214,18 +211,19 @@ def _additional_plist_impl(ctx):
     resources = ctx.attr.resources[SharedAssetProvider]
     strings = resources.strings[LocalizationProvider]
     lang = strings.base_language
-    format = ""
+    parts = []
     for pair in strings.localizations:
         pair = pair[LocalizationResourceProvider]
+        if lang not in pair.values:
+            continue
         key = pair.key
-        value = pair.values[lang]
-        value = value.replace("&", "&amp;")
+        value = pair.values[lang].replace("&", "&amp;")
 
         if key in KNOWN_KEYS:
-            format += PLIST_KEY_TEMPLATE.replace("{KEY}", key).replace("{VALUE}", value)
+            parts.append(PLIST_KEY_TEMPLATE.replace("{KEY}", key).replace("{VALUE}", value))
 
     out = ctx.actions.declare_file("Info_%s.plist" % ctx.attr.name)
-    format = PLIST_TEMPLATE.replace("{CONTENT}", format)
+    format = PLIST_TEMPLATE.replace("{CONTENT}", "".join(parts))
     ctx.actions.write(output = out, content = format)
 
     return DefaultInfo(files = depset([out]))

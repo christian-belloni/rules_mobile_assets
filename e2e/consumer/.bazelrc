@@ -1,0 +1,5 @@
+# Build the resizer from source until a release ships a prebuilt binary that
+# matches these rules. Remove this override to exercise the prebuilt toolchain.
+common --extra_toolchains=@rules_mobile_assets//mobile_assets/toolchains/portable:resizer
+
+build --incompatible_strict_action_env

@@ -34,18 +34,18 @@ the `resources` attribute (`COMMON_ATTRS` in
 
 | Field | Type | Meaning |
 | :-- | :-- | :-- |
-| `app_icon` | `Target` | The app icon file (an SVG is expected by the resizer). |
+| `app_icon` | `File` | The app icon file (an SVG is expected by the resizer). |
 | `images` | `list[Target]` | Targets providing `ImageResourceProvider`. |
 | `strings` | `Target` | Target providing `LocalizationProvider`. |
 | `colors` | `list[Target]` | Targets providing `ColorResourceProvider`. |
-| `others` | `list[Target]` | Arbitrary files copied verbatim. |
+| `others` | `list[File]` | Arbitrary files copied verbatim. |
 
 ### `ImageResourceProvider`
 
 | Field | Type | Meaning |
 | :-- | :-- | :-- |
-| `base_image` | `Target` | Light-theme image. |
-| `dark_theme` | `Target` or `None` | Optional dark-theme image. |
+| `base_image` | `File` | Light-theme image. |
+| `dark_theme` | `File` or `None` | Optional dark-theme image. |
 
 ### `ColorProvider`
 
@@ -140,8 +140,8 @@ supported image to PNG). `resize` rejects SVGs containing `<text>`.
 
        for image in resources.images:
            info = image[ImageResourceProvider]
-           base = info.base_image[DefaultInfo].files.to_list()[0]
-           dark = (info.dark_theme or info.base_image)[DefaultInfo].files.to_list()[0]
+           base = info.base_image
+           dark = info.dark_theme or info.base_image
            for src, name in [(base, "light.png"), (dark, "dark.png")]:
                out = ctx.actions.declare_file("%s/images/%s/%s" % (root, base.basename, name))
                copy_image(ctx = ctx, image = src, dest = out)
