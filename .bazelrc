@@ -1,6 +1,12 @@
+common --enable_platform_specific_config
+
 # Build the resizer from source in this repository instead of using the
 # registered prebuilt toolchain.
 common --extra_toolchains=//mobile_assets/toolchains/portable:resizer
+
+# Windows Rust toolchains need a host platform carrying the MSVC ABI
+# constraint (see platforms/BUILD.bazel).
+common:windows --host_platform=//platforms:local_windows_msvc
 
 # Keep the action environment hermetic.
 build --incompatible_strict_action_env
