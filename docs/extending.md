@@ -180,6 +180,36 @@ Target names are namespaced; resource names come from the manifest through the
 `resource_name` and `key` attributes, so they are stable even if the generated
 target names change.
 
+## Generating constants
+
+`swift_asset_constants` turns a bundle into typed Swift constants:
+
+```starlark
+load("@rules_mobile_assets//mobile_assets:constants.bzl", "swift_asset_constants")
+
+swift_asset_constants(
+    name = "MobileAssets",
+    resources = "//assets:shared",
+    prefix = "Gen",   # GenColor, GenString, GenImage
+    swiftui = False,  # also emit SwiftUI conveniences
+)
+```
+
+The outputs are declared under `<target>/` and are compiled together:
+
+- `GenColor`: one case per color, with `uiColor` (UIKit) or `nsColor` (AppKit).
+- `GenString`: one case per string key, with `localized`.
+- `GenImage`: one case per image, with `uiImage`/`nsImage`.
+
+Resolution is implicit: the main bundle, the ambient appearance and the user's
+locale. Use `rawValue` when you need to look a resource up yourself. Empty
+categories are omitted.
+
+With `swiftui = True`, colors and images also get `color: Color` and
+`image: Image?`.
+
+Kotlin constant generation is planned; see `docs/plans/kotlin-constants.md`.
+
 ## Writing a new platform renderer
 
 1. Add the implementation in `mobile_assets/private/<platform>.bzl` and a

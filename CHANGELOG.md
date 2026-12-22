@@ -15,6 +15,9 @@
   string definition rules.
 - Namespace `others` outputs under the owning target to avoid collisions
   between asset rules in the same package.
+- Add `swift_asset_constants`, generating per-category Swift constant types
+  with implicit bundle, appearance and locale resolution (optional SwiftUI
+  helpers).
 
 ## 1.0.2
 

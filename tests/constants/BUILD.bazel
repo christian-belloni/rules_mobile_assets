@@ -1,0 +1,25 @@
+load("@rules_mobile_assets//mobile_assets:constants.bzl", "swift_asset_constants")
+load("//tests:golden_test.bzl", "golden_test")
+
+swift_asset_constants(
+    name = "swift",
+    resources = "@test_assets//:assets",
+)
+
+swift_asset_constants(
+    name = "swift_swiftui",
+    resources = "@test_assets//:assets",
+    swiftui = True,
+)
+
+golden_test(
+    name = "swift_golden_test",
+    actual = ":swift",
+    golden = "//tests/golden/swift:files",
+)
+
+golden_test(
+    name = "swift_swiftui_golden_test",
+    actual = ":swift_swiftui",
+    golden = "//tests/golden/swift_swiftui:files",
+)

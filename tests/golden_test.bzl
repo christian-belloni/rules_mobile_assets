@@ -5,7 +5,7 @@ relative to the output root, one per line, sorted) and the expected content of
 every text output. Binary outputs only need to appear in `structure.txt`.
 """
 
-_TEXT_SUFFIXES = (".json", ".xml", ".strings")
+_TEXT_SUFFIXES = (".json", ".kt", ".strings", ".swift", ".xml")
 
 def _golden_test_impl(ctx):
     script = ctx.actions.declare_file(ctx.label.name + ".sh")

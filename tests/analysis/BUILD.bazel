@@ -1,4 +1,5 @@
 load("@rules_mobile_assets//mobile_assets:android.bzl", "android_assets")
+load("@rules_mobile_assets//mobile_assets:constants.bzl", "swift_asset_constants")
 load("@rules_mobile_assets//mobile_assets:ios.bzl", "ios_assets")
 load(
     "@rules_mobile_assets//mobile_assets:defs.bzl",
@@ -11,6 +12,7 @@ load(
     "failure_test_suite",
     "ios_assets_test_suite",
     "manifest_assets_test_suite",
+    "swift_constants_test_suite",
 )
 
 ios_assets(
@@ -57,3 +59,10 @@ android_assets_test_suite(name = "android_assets_test")
 failure_test_suite(name = "failure_test")
 
 manifest_assets_test_suite(name = "manifest_assets_test")
+
+swift_asset_constants(
+    name = "swift_constants_subject",
+    resources = "@test_assets//:assets",
+)
+
+swift_constants_test_suite(name = "swift_constants_test")

@@ -88,6 +88,21 @@ def manifest_assets_test_suite(name):
     )
     test_suite(name = name)
 
+def _swift_constants_test(env, target):
+    env.expect.that_target(target).default_outputs().contains_exactly([
+        "tests/analysis/swift_constants_subject/GenColor.swift",
+        "tests/analysis/swift_constants_subject/GenImage.swift",
+        "tests/analysis/swift_constants_subject/GenString.swift",
+    ])
+
+def swift_constants_test_suite(name):
+    analysis_test(
+        name = name + "_outputs",
+        impl = _swift_constants_test,
+        target = ":swift_constants_subject",
+    )
+    test_suite(name = name)
+
 def ios_assets_test_suite(name):
     analysis_test(
         name = name + "_outputs",

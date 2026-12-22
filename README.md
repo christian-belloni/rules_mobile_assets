@@ -10,7 +10,8 @@ Rules to streamline asset management when targeting multiple platforms
 ## Planned features
  - [x] Custom machine-readable format to define assets
  - [x] Repository rule to generate assets definition
- - [ ] Codegen to define swift and kotlin constants
+ - [x] Codegen to define swift constants
+ - [ ] Codegen to define kotlin constants
 
 ## Installation
 
