@@ -33,7 +33,7 @@ color_asset(<a href="#color_asset-name">name</a>, <a href="#color_asset-alpha">a
 <pre>
 load("@rules_mobile_assets//mobile_assets:defs.bzl", "color_resource")
 
-color_resource(<a href="#color_resource-name">name</a>, <a href="#color_resource-base_color">base_color</a>, <a href="#color_resource-dark_theme">dark_theme</a>)
+color_resource(<a href="#color_resource-name">name</a>, <a href="#color_resource-base_color">base_color</a>, <a href="#color_resource-dark_theme">dark_theme</a>, <a href="#color_resource-resource_name">resource_name</a>)
 </pre>
 
 
@@ -46,6 +46,7 @@ color_resource(<a href="#color_resource-name">name</a>, <a href="#color_resource
 | <a id="color_resource-name"></a>name |  A unique name for this target.   | <a href="https://bazel.build/concepts/labels#target-names">Name</a> | required |  |
 | <a id="color_resource-base_color"></a>base_color |  -   | <a href="https://bazel.build/concepts/labels">Label</a> | required |  |
 | <a id="color_resource-dark_theme"></a>dark_theme |  -   | <a href="https://bazel.build/concepts/labels">Label</a> | optional |  `None`  |
+| <a id="color_resource-resource_name"></a>resource_name |  Resource name; defaults to the target name.   | String | optional |  `""`  |
 
 
 <a id="image_resource"></a>
@@ -55,7 +56,7 @@ color_resource(<a href="#color_resource-name">name</a>, <a href="#color_resource
 <pre>
 load("@rules_mobile_assets//mobile_assets:defs.bzl", "image_resource")
 
-image_resource(<a href="#image_resource-name">name</a>, <a href="#image_resource-base_image">base_image</a>, <a href="#image_resource-dark_theme">dark_theme</a>)
+image_resource(<a href="#image_resource-name">name</a>, <a href="#image_resource-base_image">base_image</a>, <a href="#image_resource-dark_theme">dark_theme</a>, <a href="#image_resource-resource_name">resource_name</a>)
 </pre>
 
 
@@ -68,6 +69,7 @@ image_resource(<a href="#image_resource-name">name</a>, <a href="#image_resource
 | <a id="image_resource-name"></a>name |  A unique name for this target.   | <a href="https://bazel.build/concepts/labels#target-names">Name</a> | required |  |
 | <a id="image_resource-base_image"></a>base_image |  -   | <a href="https://bazel.build/concepts/labels">Label</a> | required |  |
 | <a id="image_resource-dark_theme"></a>dark_theme |  -   | <a href="https://bazel.build/concepts/labels">Label</a> | optional |  `None`  |
+| <a id="image_resource-resource_name"></a>resource_name |  Resource name; defaults to the base image's basename without extension.   | String | optional |  `""`  |
 
 
 <a id="shared_assets"></a>
@@ -124,7 +126,7 @@ string_collection(<a href="#string_collection-name">name</a>, <a href="#string_c
 <pre>
 load("@rules_mobile_assets//mobile_assets:defs.bzl", "string_resource")
 
-string_resource(<a href="#string_resource-name">name</a>, <a href="#string_resource-values">values</a>)
+string_resource(<a href="#string_resource-name">name</a>, <a href="#string_resource-key">key</a>, <a href="#string_resource-values">values</a>)
 </pre>
 
 
@@ -135,6 +137,7 @@ string_resource(<a href="#string_resource-name">name</a>, <a href="#string_resou
 | Name  | Description | Type | Mandatory | Default |
 | :------------- | :------------- | :------------- | :------------- | :------------- |
 | <a id="string_resource-name"></a>name |  A unique name for this target.   | <a href="https://bazel.build/concepts/labels#target-names">Name</a> | required |  |
+| <a id="string_resource-key"></a>key |  Resource key; defaults to the target name.   | String | optional |  `""`  |
 | <a id="string_resource-values"></a>values |  -   | <a href="https://bazel.build/rules/lib/core/dict">Dictionary: String -> String</a> | required |  |
 
 

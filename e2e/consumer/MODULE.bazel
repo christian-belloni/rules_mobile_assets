@@ -1,4 +1,4 @@
-bazel_dep(name = "rules_mobile_assets", version = "1.0.2")
+bazel_dep(name = "rules_mobile_assets", version = "2.0.0")
 bazel_dep(name = "rules_rs", version = "0.2.7")
 bazel_dep(name = "llvm", version = "0.8.28")
 local_path_override(

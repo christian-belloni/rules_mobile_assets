@@ -284,7 +284,7 @@
     "//mobile_assets:extensions.bzl%mobile_assets": {
       "general": {
         "bzlTransitiveDigest": "SduUDrksN9Weq3MJEcixVeGttmwMf1dxQKdmHg+ZxJc=",
-        "usagesDigest": "6NS0Cek6X4FC955gNiFV9wfJcfzkRQ+/n3k4czYZTyc=",
+        "usagesDigest": "wtS5d6Zp5Yi+SHVjmD+ffoDHDqMne7vA7vmzYTGBD4g=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
           "test_assets": {
@@ -301,7 +301,7 @@
     "//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binaries": {
       "general": {
         "bzlTransitiveDigest": "KOv1uRYTqQPifnqWd6RAxnyMT7aCwTcHr7IWukfkoJ8=",
-        "usagesDigest": "FDtooq9ZyeiUAmmJbP4gABo42xnYTy2wket4rZmbgxU=",
+        "usagesDigest": "J4GsXgt4nL298dCfdxki6xM2Yx03kVpXtfgEdl8N8qY=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
           "resizer_prebuilt": {
