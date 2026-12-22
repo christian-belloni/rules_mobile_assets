@@ -1,6 +1,14 @@
 """Analysis tests for the asset rules' output paths and action graph."""
 
 load("@rules_testing//lib:analysis_test.bzl", "analysis_test", "test_suite")
+load(
+    "@rules_mobile_assets//mobile_assets:providers.bzl",
+    "ColorResourceProvider",
+    "ImageResourceProvider",
+    "LocalizationProvider",
+    "LocalizationResourceProvider",
+    "SharedAssetProvider",
+)
 
 def _ios_test(env, target):
     subject = env.expect.that_target(target)
@@ -51,6 +59,32 @@ def failure_test_suite(name):
         impl = _duplicate_images_test,
         target = ":duplicate_images_subject",
         expect_failure = True,
+    )
+    test_suite(name = name)
+
+def _manifest_test(env, target):
+    subject = env.expect.that_target(target)
+    subject.has_provider(SharedAssetProvider)
+    resources = target[SharedAssetProvider]
+    env.expect.that_str(resources.app_icon.basename).equals("icon.svg")
+    env.expect.that_collection([
+        image[ImageResourceProvider].name
+        for image in resources.images
+    ]).contains_exactly(["logo"])
+    env.expect.that_collection([
+        color[ColorResourceProvider].name
+        for color in resources.colors
+    ]).contains_exactly(["brand", "plain"])
+    env.expect.that_collection([
+        localization[LocalizationResourceProvider].key
+        for localization in resources.strings[LocalizationProvider].localizations
+    ]).contains_exactly(["farewell", "greeting"])
+
+def manifest_assets_test_suite(name):
+    analysis_test(
+        name = name + "_provider",
+        impl = _manifest_test,
+        target = "@test_assets//:assets",
     )
     test_suite(name = name)
 

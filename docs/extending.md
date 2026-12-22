@@ -38,7 +38,7 @@ the `resources` attribute (`COMMON_ATTRS` in
 | `images` | `list[Target]` | Targets providing `ImageResourceProvider`. |
 | `strings` | `Target` | Target providing `LocalizationProvider`. |
 | `colors` | `list[Target]` | Targets providing `ColorResourceProvider`. |
-| `others` | `list[File]` | Arbitrary files copied verbatim. |
+| `others` | `list[File]` | Arbitrary files copied verbatim under the target's output directory. |
 
 ### `ImageResourceProvider`
 
@@ -116,6 +116,69 @@ Two variants exist in `mobile_assets/toolchains/`: `portable` (built from
 source) and `prebuilt` (downloaded release binary, registered by default).
 Subcommands: `resize` (SVG to PNG or WebP, with `--webp`) and `convert` (any
 supported image to PNG). `resize` rejects SVGs containing `<text>`.
+
+## Declarative manifests
+
+Instead of writing the definition rules by hand, an asset bundle can be
+described by an `assets.json` manifest. The `mobile_assets` module extension
+renders it into a repository of regular rules:
+
+```starlark
+# MODULE.bazel
+mobile_assets = use_extension("@rules_mobile_assets//mobile_assets:extensions.bzl", "mobile_assets")
+mobile_assets.assets(
+    name = "my_assets",
+    manifest = "//assets:assets.json",
+)
+use_repo(mobile_assets, "my_assets")
+```
+
+`@my_assets//:assets` is a `SharedAssetProvider`, so it is used exactly like a
+`shared_assets` target.
+
+### Manifest
+
+```json
+{
+  "schema_version": 1,
+  "app_icon": "icons/app.svg",
+  "images": [
+    { "name": "logo", "base": "images/logo.png", "dark": "images/logo_dark.png" }
+  ],
+  "colors": [
+    { "name": "brand", "base": "#0A141E", "dark": "#F0F0F080" }
+  ],
+  "strings": {
+    "base_language": "en",
+    "resources": [
+      { "key": "greeting", "values": { "en": "Hello", "it": "Ciao" } }
+    ]
+  },
+  "others": ["fonts/Inter.ttf"]
+}
+```
+
+- Paths are relative POSIX paths from the manifest's package; files outside
+  it, with `..`, or with backslashes are rejected, and every referenced file
+  must exist.
+- Colors are `#RRGGBB` or `#RRGGBBAA` (alpha last).
+- Names and keys must match `[A-Za-z_][A-Za-z0-9_]*` and are unique per section.
+- The JSON schema is `mobile_assets/manifest.schema.json`.
+
+The generated repository symlinks every referenced file at the same relative
+path and writes one `BUILD.bazel`:
+
+| Manifest | Generated target |
+| :-- | :-- |
+| bundle | `//:assets` |
+| image `name` | `//:image_<name>` |
+| color `name` | `//:color_<name>` (plus `//:_color_base_<i>`, `//:_color_dark_<i>`) |
+| string `key` | `//:string_<key>` |
+| strings | `//:strings` |
+
+Target names are namespaced; resource names come from the manifest through the
+`resource_name` and `key` attributes, so they are stable even if the generated
+target names change.
 
 ## Writing a new platform renderer
 

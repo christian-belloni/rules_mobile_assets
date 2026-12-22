@@ -10,6 +10,7 @@ load(
     "android_assets_test_suite",
     "failure_test_suite",
     "ios_assets_test_suite",
+    "manifest_assets_test_suite",
 )
 
 ios_assets(
@@ -54,3 +55,5 @@ ios_assets_test_suite(name = "ios_assets_test")
 android_assets_test_suite(name = "android_assets_test")
 
 failure_test_suite(name = "failure_test")
+
+manifest_assets_test_suite(name = "manifest_assets_test")

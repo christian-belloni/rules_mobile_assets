@@ -1,0 +1,15 @@
+Localizations/en.lproj/InfoPlist.strings
+Localizations/en.lproj/Localizable.strings
+Localizations/fr.lproj/InfoPlist.strings
+Localizations/fr.lproj/Localizable.strings
+Localizations/it.lproj/InfoPlist.strings
+Localizations/it.lproj/Localizable.strings
+Resources.xcassets/AppIcon.appiconset/Contents.json
+Resources.xcassets/AppIcon.appiconset/universal.png
+Resources.xcassets/Contents.json
+Resources.xcassets/brand.colorset/Contents.json
+Resources.xcassets/logo.imageset/Contents.json
+Resources.xcassets/logo.imageset/base.png
+Resources.xcassets/logo.imageset/dark.png
+Resources.xcassets/plain.colorset/Contents.json
+other.txt

@@ -14,3 +14,10 @@ register_toolchains(
     "@default_rust_toolchains//...",
     "@llvm//toolchain:all",
 )
+
+mobile_assets = use_extension("@rules_mobile_assets//mobile_assets:extensions.bzl", "mobile_assets")
+mobile_assets.assets(
+    name = "manifest_assets",
+    manifest = "//assets:assets.json",
+)
+use_repo(mobile_assets, "manifest_assets")

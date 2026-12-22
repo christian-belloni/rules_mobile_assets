@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "app_icon": "icon.svg",
+  "images": [
+    { "name": "image", "base": "image.png" }
+  ],
+  "colors": [
+    { "name": "brand", "base": "#0A141E" }
+  ],
+  "strings": {
+    "base_language": "en",
+    "resources": [
+      { "key": "hello", "values": { "en": "Hello", "it": "Ciao" } }
+    ]
+  },
+  "others": ["other.txt"]
+}

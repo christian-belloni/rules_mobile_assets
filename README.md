@@ -8,8 +8,8 @@ Rules to streamline asset management when targeting multiple platforms
  - Android resource bundling
 
 ## Planned features
- - [ ] Custom machine-readable format to define assets
- - [ ] Repository rule to generate assets definition
+ - [x] Custom machine-readable format to define assets
+ - [x] Repository rule to generate assets definition
  - [ ] Codegen to define swift and kotlin constants
 
 ## Installation

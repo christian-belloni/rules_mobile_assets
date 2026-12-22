@@ -1,7 +1,7 @@
 load("@aspect_bazel_lib//lib:copy_file.bzl", "COPY_FILE_TOOLCHAINS")
 load("//mobile_assets/toolchains:resizer_toolchain.bzl", "RESIZER_TOOLCHAIN_TYPE")
-load(":apple.bzl", "generate_colors", "generate_images", "generate_others", "generate_strings")
-load(":common.bzl", "COMMON_ATTRS")
+load(":apple.bzl", "generate_colors", "generate_images", "generate_strings")
+load(":common.bzl", "COMMON_ATTRS", "generate_others")
 load(":providers.bzl", "ColorProvider", "ColorResourceProvider", "ImageResourceProvider", "LocalizationProvider", "LocalizationResourceProvider", "SharedAssetProvider")
 
 def _ios_assets_impl(ctx):
@@ -18,9 +18,7 @@ def _ios_assets_impl(ctx):
     colors = generate_colors(ctx, resources.colors, resource_path)
 
     strings = generate_strings(ctx, resources.strings, "%s/Localizations" % ctx.attr.name)
-    others = []
-    if resources.others != None:
-        others = generate_others(ctx, resources.others)
+    others = generate_others(ctx, resources.others)
 
     return DefaultInfo(
         files = depset(images + icon + [root_contents] + colors + strings + others),

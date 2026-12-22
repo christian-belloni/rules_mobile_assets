@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "app_icon": "icon.svg",
+  "images": [
+    { "name": "logo", "base": "image.png", "dark": "image.png" }
+  ],
+  "colors": [
+    { "name": "brand", "base": "#0A141E", "dark": "#F0F0F080" },
+    { "name": "plain", "base": "#11223344" }
+  ],
+  "strings": {
+    "base_language": "en",
+    "resources": [
+      { "key": "greeting", "values": { "en": "Hello & <world>", "it": "Ciao" } },
+      { "key": "farewell", "values": { "en": "Bye \"friend\"", "fr": "Au revoir" } }
+    ]
+  },
+  "others": ["other.txt"]
+}

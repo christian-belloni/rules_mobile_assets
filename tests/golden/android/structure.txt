@@ -1,3 +1,4 @@
+other.txt
 res/drawable-night/base.png
 res/drawable-night/dark.png
 res/drawable/base.png

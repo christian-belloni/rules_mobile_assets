@@ -74,3 +74,11 @@ prebuilt.tool(
 use_repo(prebuilt, "resizer_prebuilt")
 
 register_toolchains("//mobile_assets/toolchains/prebuilt:all")
+
+# Test fixture for the manifest extension.
+mobile_assets = use_extension("//mobile_assets:extensions.bzl", "mobile_assets", dev_dependency = True)
+mobile_assets.assets(
+    name = "test_assets",
+    manifest = "//tests/manifest/data:assets.json",
+)
+use_repo(mobile_assets, "test_assets")

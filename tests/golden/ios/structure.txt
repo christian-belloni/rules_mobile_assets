@@ -14,3 +14,4 @@ Resources.xcassets/brand.colorset/Contents.json
 Resources.xcassets/dark.imageset/Contents.json
 Resources.xcassets/dark.imageset/base.png
 Resources.xcassets/dark.imageset/dark.png
+other.txt

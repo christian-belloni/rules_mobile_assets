@@ -48,3 +48,14 @@ golden_test(
     golden = "//tests/golden/plist:files",
     root = "tests",
 )
+
+ios_assets(
+    name = "manifest_ios",
+    resources = "@test_assets//:assets",
+)
+
+golden_test(
+    name = "manifest_ios_golden_test",
+    actual = ":manifest_ios",
+    golden = "//tests/golden/manifest_ios:files",
+)

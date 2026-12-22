@@ -10,6 +10,11 @@
 - Remove the deprecated `output_to_genfiles` flag.
 - Add golden and analysis tests, a downstream consumer module, and `.sha256`
   sidecars for the release binaries.
+- Add `assets.json` manifests rendered by the `mobile_assets` module extension.
+- Add explicit `resource_name` / `key` attributes to the image, color and
+  string definition rules.
+- Namespace `others` outputs under the owning target to avoid collisions
+  between asset rules in the same package.
 
 ## 1.0.2
 

@@ -1,6 +1,7 @@
+load("@aspect_bazel_lib//lib:copy_file.bzl", "COPY_FILE_TOOLCHAINS")
 load("@aspect_bazel_lib//lib:strings.bzl", "hex")
 load("//mobile_assets/toolchains:resizer_toolchain.bzl", "RESIZER_TOOLCHAIN_TYPE")
-load(":common.bzl", "COMMON_ATTRS", "copy_image")
+load(":common.bzl", "COMMON_ATTRS", "copy_image", "generate_others")
 load(":providers.bzl", "ColorProvider", "ColorResourceProvider", "ImageResourceProvider", "LocalizationProvider", "LocalizationResourceProvider", "SharedAssetProvider")
 
 def _android_assets_impl(ctx):
@@ -12,9 +13,10 @@ def _android_assets_impl(ctx):
     colors = _generate_colors(ctx, resources.colors, base_path)
     images = _generate_images(ctx, resources.images, base_path)
     icons = _generate_app_icons(ctx, resources.app_icon, base_path)
+    others = generate_others(ctx, resources.others)
 
     return DefaultInfo(
-        files = depset(direct = strings + colors + images + icons),
+        files = depset(direct = strings + colors + images + icons + others),
     )
 
 SIZES = {
@@ -157,5 +159,5 @@ android_assets = rule(
     doc = "Extracts the necessary metadata from shared_assets and produces the required directory structure for android_{binary, library} resource_files",
     implementation = _android_assets_impl,
     attrs = COMMON_ATTRS,
-    toolchains = [RESIZER_TOOLCHAIN_TYPE],
+    toolchains = COPY_FILE_TOOLCHAINS + [RESIZER_TOOLCHAIN_TYPE],
 )

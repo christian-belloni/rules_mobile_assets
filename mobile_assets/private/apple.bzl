@@ -175,23 +175,6 @@ def generate_strings(ctx, strings, common_directory):
         files += _acc_lang(ctx, entries[lang], common_directory, lang)
     return files
 
-def generate_others(ctx, others):
-    files = []
-    seen = {}
-    for other in others:
-        if other.basename in seen:
-            fail("duplicate asset '{}': two files with the same basename would overwrite each other".format(other.basename))
-        seen[other.basename] = True
-        files.append(generate_other(ctx, other))
-    return files
-
-def generate_other(ctx, other):
-    other_dest = ctx.actions.declare_file(other.basename)
-
-    copy_file_action(ctx, src = other, dst = other_dest)
-
-    return other_dest
-
 PLIST_TEMPLATE = """
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
