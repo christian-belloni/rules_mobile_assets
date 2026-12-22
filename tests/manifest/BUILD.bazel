@@ -1,0 +1,3 @@
+load(":test.bzl", "manifest_test_suite")
+
+manifest_test_suite(name = "manifest_tests")
