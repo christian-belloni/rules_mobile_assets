@@ -30,7 +30,11 @@ def _sha256(path):
 
 def _check_binaries(tag, work):
     _download(tag, work, "resizer-*.tar.gz", "resizer-*.tar.gz.sha256")
-    archives = sorted(name for name in os.listdir(work) if name.endswith(".tar.gz"))
+    archives = sorted(
+        name
+        for name in os.listdir(work)
+        if name.startswith("resizer-") and name.endswith(".tar.gz")
+    )
     if not archives:
         return ["no binary archives found"]
 
