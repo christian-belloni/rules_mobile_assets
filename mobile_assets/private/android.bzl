@@ -68,13 +68,11 @@ def _generate_image(ctx, image, common_directory):
     base_image = image.base_image
     dark_image = image.dark_theme or base_image
 
-    base_image_name = base_image.basename.split(".")[0]
-
-    base_image_dest = ctx.actions.declare_file("{}/drawable/{}.png".format(common_directory, base_image_name))
+    base_image_dest = ctx.actions.declare_file("{}/drawable/{}.png".format(common_directory, image.name))
 
     copy_image(ctx = ctx, image = base_image, dest = base_image_dest)
 
-    dark_image_dest = ctx.actions.declare_file("{}/drawable-night/{}.png".format(common_directory, base_image_name))
+    dark_image_dest = ctx.actions.declare_file("{}/drawable-night/{}.png".format(common_directory, image.name))
 
     copy_image(ctx = ctx, image = dark_image, dest = dark_image_dest)
 

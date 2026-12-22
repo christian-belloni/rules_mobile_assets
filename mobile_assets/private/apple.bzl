@@ -19,9 +19,7 @@ def _generate_image(ctx, image, common_directory):
     base_image = image.base_image
     dark_image = image.dark_theme or base_image
 
-    base_image_name = base_image.basename.split(".")[0]
-
-    resource_path = "{}/{}.imageset".format(common_directory, base_image_name)
+    resource_path = "{}/{}.imageset".format(common_directory, image.name)
 
     base_image_dest = ctx.actions.declare_file("{}/base.png".format(resource_path))
 

@@ -7,6 +7,7 @@ SharedAssetProvider = provider(doc = "Shared assets info", fields = {
 })
 
 ImageResourceProvider = provider(doc = "Image resource", fields = {
+    "name": "Resource name",
     "base_image": "Base image file",
     "dark_theme": "Dark theme image file",
 })

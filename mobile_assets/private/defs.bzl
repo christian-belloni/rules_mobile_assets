@@ -21,7 +21,11 @@ shared_assets = rule(
 )
 
 def _image_resource_impl(ctx):
+    name = ctx.attr.resource_name
+    if not name:
+        name = ctx.file.base_image.basename.split(".")[0]
     return ImageResourceProvider(
+        name = name,
         base_image = ctx.file.base_image,
         dark_theme = ctx.file.dark_theme,
     )
@@ -31,6 +35,9 @@ image_resource = rule(
     attrs = {
         "base_image": attr.label(mandatory = True, allow_single_file = True),
         "dark_theme": attr.label(allow_single_file = True),
+        "resource_name": attr.string(
+            doc = "Resource name; defaults to the base image's basename without extension.",
+        ),
     },
 )
 
@@ -54,7 +61,7 @@ color_asset = rule(
 
 def _color_resource_impl(ctx):
     return ColorResourceProvider(
-        name = ctx.attr.name,
+        name = ctx.attr.resource_name or ctx.attr.name,
         base = ctx.attr.base_color,
         dark = ctx.attr.dark_theme,
     )
@@ -64,12 +71,15 @@ color_resource = rule(
     attrs = {
         "base_color": attr.label(mandatory = True),
         "dark_theme": attr.label(),
+        "resource_name": attr.string(
+            doc = "Resource name; defaults to the target name.",
+        ),
     },
 )
 
 def _string_resource(ctx):
     return LocalizationResourceProvider(
-        key = ctx.attr.name,
+        key = ctx.attr.key or ctx.attr.name,
         values = ctx.attr.values,
     )
 
@@ -77,6 +87,9 @@ string_resource = rule(
     implementation = _string_resource,
     attrs = {
         "values": attr.string_dict(mandatory = True),
+        "key": attr.string(
+            doc = "Resource key; defaults to the target name.",
+        ),
     },
 )
 

@@ -44,6 +44,7 @@ the `resources` attribute (`COMMON_ATTRS` in
 
 | Field | Type | Meaning |
 | :-- | :-- | :-- |
+| `name` | `string` | Resource name (the `resource_name` attr, defaulting to the base image's basename stem). |
 | `base_image` | `File` | Light-theme image. |
 | `dark_theme` | `File` or `None` | Optional dark-theme image. |
 
