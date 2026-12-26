@@ -37,6 +37,11 @@ fi
 
 while IFS= read -r file; do
   case "$file" in
+    *.json)
+      diff -u "$golden/$file" "$actual/$file"
+      # Apple's actool rejects invalid JSON (e.g. a trailing comma), so guard it here.
+      python3 -m json.tool "$actual/$file" > /dev/null
+      ;;
 {text_cases}
   esac
 done <<< "$actual_list"
@@ -46,6 +51,7 @@ done <<< "$actual_list"
             text_cases = "\n".join([
                 "    *{}) diff -u \"$golden/$file\" \"$actual/$file\" ;;".format(suffix)
                 for suffix in _TEXT_SUFFIXES
+                if suffix != ".json"
             ]),
         ),
     )

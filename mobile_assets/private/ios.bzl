@@ -50,7 +50,7 @@ APP_ICON_CONTENTS = """
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
-    },
+    }
   ],
   "info" : {
     "author" : "xcode",

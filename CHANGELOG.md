@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.1
+
+- Fix an invalid trailing comma in the generated iOS `AppIcon.appiconset/Contents.json`,
+  which made `actool` reject the asset catalog.
+- Golden tests now validate every generated JSON file.
+- Select a Windows host platform carrying the MSVC ABI constraint so the
+  Windows Rust toolchain resolves.
+- Only verify resizer archives against their `.sha256` sidecars.
+
 ## 2.0.0
 
 This release contains breaking changes.
