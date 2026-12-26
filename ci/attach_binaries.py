@@ -47,7 +47,15 @@ def main():
             download_previous(previous, repository, previous_dir)
             for path in glob.glob(os.path.join(previous_dir, info["asset"] + "-*")):
                 name = os.path.basename(path).replace(previous_version, version)
-                shutil.copy2(path, os.path.join(dist, name))
+                dest = os.path.join(dist, name)
+                if path.endswith(".sha256"):
+                    # The sidecar names the archive, so rewrite it with the new version.
+                    with open(path) as f:
+                        content = f.read()
+                    with open(dest, "w") as f:
+                        f.write(content.replace(previous_version, version))
+                else:
+                    shutil.copy2(path, dest)
 
     files = sorted(
         glob.glob(os.path.join(dist, "*.tar.gz"))
