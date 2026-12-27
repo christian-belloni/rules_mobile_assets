@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.2
 
 - Register prebuilt resizer toolchains for every supported platform, with
   `exec_compatible_with` constraints so toolchain resolution picks the binary

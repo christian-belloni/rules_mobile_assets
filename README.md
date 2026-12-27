@@ -18,20 +18,20 @@ Rules to streamline asset management when targeting multiple platforms
 The rules are consumed with Bzlmod. Add the module to your `MODULE.bazel`:
 
 ```starlark
-bazel_dep(name = "rules_mobile_assets", version = "2.0.1")
+bazel_dep(name = "rules_mobile_assets", version = "2.0.2")
 ```
 
 If the release is not on the Bazel Central Registry yet, use the release archive
 instead (`integrity` is printed in the release notes):
 
 ```starlark
-bazel_dep(name = "rules_mobile_assets", version = "2.0.1")
+bazel_dep(name = "rules_mobile_assets", version = "2.0.2")
 
 archive_override(
     module_name = "rules_mobile_assets",
     integrity = "sha256-<integrity from the release notes>",
-    strip_prefix = "rules_mobile_assets-2.0.1",
-    urls = ["https://github.com/christian-belloni/rules_mobile_assets/releases/download/v2.0.1/rules_mobile_assets-2.0.1.tar.gz"],
+    strip_prefix = "rules_mobile_assets-2.0.2",
+    urls = ["https://github.com/christian-belloni/rules_mobile_assets/releases/download/v2.0.2/rules_mobile_assets-2.0.2.tar.gz"],
 )
 ```
 

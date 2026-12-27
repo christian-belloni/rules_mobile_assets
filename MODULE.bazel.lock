@@ -284,7 +284,7 @@
     "//mobile_assets:extensions.bzl%mobile_assets": {
       "general": {
         "bzlTransitiveDigest": "SduUDrksN9Weq3MJEcixVeGttmwMf1dxQKdmHg+ZxJc=",
-        "usagesDigest": "X4GNBxquPSzDGmu1dm0YpZvbAGT/4SwN15GhsV9v17c=",
+        "usagesDigest": "xD7t3WTn8EvtLgXD+GiQe5XeVVIRL+GtRNIQ6E0QW/c=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
           "test_assets": {
@@ -301,7 +301,7 @@
     "//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binaries": {
       "general": {
         "bzlTransitiveDigest": "PIHAhu95RHb641uCUgZH7v8JXTRYqnmTHBYDhYWPZ9M=",
-        "usagesDigest": "51rl4Cx/PCyaanvWykfVYPaF82aibLWLLW3rCtApvds=",
+        "usagesDigest": "LTjJKiHPTRfOOm8ZYCunk2kWcsxLfJ77mzfX8xcjc2o=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
           "resizer_prebuilt_aarch64-apple-darwin": {
@@ -316,7 +316,7 @@
               "sha256s": {},
               "url_template": "",
               "urls": {},
-              "version": "2.0.1"
+              "version": "2.0.2"
             }
           },
           "resizer_prebuilt_x86_64-apple-darwin": {
@@ -331,7 +331,7 @@
               "sha256s": {},
               "url_template": "",
               "urls": {},
-              "version": "2.0.1"
+              "version": "2.0.2"
             }
           },
           "resizer_prebuilt_x86_64-unknown-linux-musl": {
@@ -346,7 +346,7 @@
               "sha256s": {},
               "url_template": "",
               "urls": {},
-              "version": "2.0.1"
+              "version": "2.0.2"
             }
           },
           "resizer_prebuilt_aarch64-unknown-linux-musl": {
@@ -361,7 +361,7 @@
               "sha256s": {},
               "url_template": "",
               "urls": {},
-              "version": "2.0.1"
+              "version": "2.0.2"
             }
           },
           "resizer_prebuilt_x86_64-pc-windows-gnullvm": {
@@ -376,7 +376,7 @@
               "sha256s": {},
               "url_template": "",
               "urls": {},
-              "version": "2.0.1"
+              "version": "2.0.2"
             }
           }
         }
