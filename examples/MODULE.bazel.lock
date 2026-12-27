@@ -356,16 +356,80 @@
     },
     "@@rules_mobile_assets+//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binaries": {
       "general": {
-        "bzlTransitiveDigest": "KOv1uRYTqQPifnqWd6RAxnyMT7aCwTcHr7IWukfkoJ8=",
+        "bzlTransitiveDigest": "PIHAhu95RHb641uCUgZH7v8JXTRYqnmTHBYDhYWPZ9M=",
         "usagesDigest": "AVPX+8n1kU/Rqgba+leaPEP3w/lo+92AqNpuHbIkRt4=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
-          "resizer_prebuilt": {
+          "resizer_prebuilt_aarch64-apple-darwin": {
             "repoRuleId": "@@rules_mobile_assets+//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binary_repository",
             "attributes": {
+              "exec_compatible_with": [
+                "@platforms//os:osx",
+                "@platforms//cpu:aarch64"
+              ],
               "tool": "resizer",
+              "triple": "aarch64-apple-darwin",
               "sha256s": {},
-              "triple": "",
+              "url_template": "",
+              "urls": {},
+              "version": "2.0.1"
+            }
+          },
+          "resizer_prebuilt_x86_64-apple-darwin": {
+            "repoRuleId": "@@rules_mobile_assets+//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binary_repository",
+            "attributes": {
+              "exec_compatible_with": [
+                "@platforms//os:osx",
+                "@platforms//cpu:x86_64"
+              ],
+              "tool": "resizer",
+              "triple": "x86_64-apple-darwin",
+              "sha256s": {},
+              "url_template": "",
+              "urls": {},
+              "version": "2.0.1"
+            }
+          },
+          "resizer_prebuilt_x86_64-unknown-linux-musl": {
+            "repoRuleId": "@@rules_mobile_assets+//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binary_repository",
+            "attributes": {
+              "exec_compatible_with": [
+                "@platforms//os:linux",
+                "@platforms//cpu:x86_64"
+              ],
+              "tool": "resizer",
+              "triple": "x86_64-unknown-linux-musl",
+              "sha256s": {},
+              "url_template": "",
+              "urls": {},
+              "version": "2.0.1"
+            }
+          },
+          "resizer_prebuilt_aarch64-unknown-linux-musl": {
+            "repoRuleId": "@@rules_mobile_assets+//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binary_repository",
+            "attributes": {
+              "exec_compatible_with": [
+                "@platforms//os:linux",
+                "@platforms//cpu:aarch64"
+              ],
+              "tool": "resizer",
+              "triple": "aarch64-unknown-linux-musl",
+              "sha256s": {},
+              "url_template": "",
+              "urls": {},
+              "version": "2.0.1"
+            }
+          },
+          "resizer_prebuilt_x86_64-pc-windows-gnullvm": {
+            "repoRuleId": "@@rules_mobile_assets+//mobile_assets/toolchains:prebuilt_binaries.bzl%prebuilt_binary_repository",
+            "attributes": {
+              "exec_compatible_with": [
+                "@platforms//os:windows",
+                "@platforms//cpu:x86_64"
+              ],
+              "tool": "resizer",
+              "triple": "x86_64-pc-windows-gnullvm",
+              "sha256s": {},
               "url_template": "",
               "urls": {},
               "version": "2.0.1"

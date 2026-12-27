@@ -38,8 +38,10 @@ archive_override(
 ### Toolchains
 
 The resizer tool (icon generation and image conversion) is consumed through a
-Bazel toolchain. The prebuilt binary for the host platform is registered by
-default, so no Rust toolchain is needed.
+Bazel toolchain. Prebuilt toolchains for every supported platform (macOS
+arm64/x86_64, Linux x86_64/aarch64 musl, Windows x86_64) are registered by
+default, each constrained with `exec_compatible_with`, so no Rust toolchain is
+needed and toolchain resolution picks the binary for the execution platform.
 
 To build the resizer from source instead (requires a Rust toolchain), add to
 your `.bazelrc`:

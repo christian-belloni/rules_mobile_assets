@@ -1,9 +1,24 @@
 #!/usr/bin/env python3
 """Tests for binaries.py matrix generation."""
 
+import os
+import re
 import unittest
 
 from binaries import PLATFORMS, TOOLS, platforms, tools_to_build
+
+
+class SupportedPlatformsTest(unittest.TestCase):
+    def test_starlark_supported_platforms_match_release_matrix(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        path = os.path.join(
+            root, "mobile_assets", "toolchains", "prebuilt_binaries.bzl"
+        )
+        with open(path) as f:
+            text = f.read()
+        block = text.split("SUPPORTED_PLATFORMS = {", 1)[1].split("}", 1)[0]
+        triples = re.findall(r'"([^"]+)":', block)
+        self.assertEqual(triples, [platform["triple"] for platform in PLATFORMS])
 
 
 class PlatformsTest(unittest.TestCase):

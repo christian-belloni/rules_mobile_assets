@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Register prebuilt resizer toolchains for every supported platform, with
+  `exec_compatible_with` constraints so toolchain resolution picks the binary
+  matching the execution platform.
+
 ## 2.0.1
 
 - Fix an invalid trailing comma in the generated iOS `AppIcon.appiconset/Contents.json`,

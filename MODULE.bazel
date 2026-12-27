@@ -71,9 +71,22 @@ prebuilt.tool(
     name = "resizer_prebuilt",
     tool = "resizer",
 )
-use_repo(prebuilt, "resizer_prebuilt")
+use_repo(
+    prebuilt,
+    "resizer_prebuilt_aarch64-apple-darwin",
+    "resizer_prebuilt_aarch64-unknown-linux-musl",
+    "resizer_prebuilt_x86_64-apple-darwin",
+    "resizer_prebuilt_x86_64-pc-windows-gnullvm",
+    "resizer_prebuilt_x86_64-unknown-linux-musl",
+)
 
-register_toolchains("//mobile_assets/toolchains/prebuilt:all")
+register_toolchains(
+    "@resizer_prebuilt_aarch64-apple-darwin//:default",
+    "@resizer_prebuilt_aarch64-unknown-linux-musl//:default",
+    "@resizer_prebuilt_x86_64-apple-darwin//:default",
+    "@resizer_prebuilt_x86_64-pc-windows-gnullvm//:default",
+    "@resizer_prebuilt_x86_64-unknown-linux-musl//:default",
+)
 
 # Test fixture for the manifest extension.
 mobile_assets = use_extension("//mobile_assets:extensions.bzl", "mobile_assets", dev_dependency = True)
